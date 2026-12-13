@@ -178,7 +178,7 @@ body.turnMode #turnDots{display:flex}
     <div class="card c2" style="--r:8deg"><span class="hand">✊</span></div>
   </div>
   <h1 class="logo"><span class="ph">じゃんけん</span><span class="ph">スピード</span></h1>
-  <div class="tagline"><span class="ph">色と手を見て、</span><span class="ph">とにかく早く出せ！</span><br><span class="ph">同じ色が3枚そろうと、</span><span class="ph">勝ち負けがぎゃくてん！</span></div>
+  <div class="tagline"><span class="ph">色と手を見て、</span><span class="ph">とにかく早く出せ！</span><br><span class="ph">3つの山の上が</span><span class="ph">同じ色にそろうと、</span><span class="ph">勝ち負けがぎゃくてん！</span></div>
   <div class="tapStart">タップして入る</div>
   <div id="playCount" aria-live="polite"></div>
   <footer>
@@ -219,10 +219,10 @@ body.turnMode #turnDots{display:flex}
   </div>
   <button id="startBtn">スタート！</button>
   <div class="rules">
-    <span class="ph">場には山が<b>3つ</b>。</span><span class="ph">カードを選ぶと、</span><span class="ph">出せる山へ自動で出るよ。</span><br>
+    <span class="ph">場には山が<b>3つ</b>。</span><span class="ph">カードを選ぶと、</span><span class="ph">出せる山へ自動で出るよ。</span><span class="ph">そろう山があれば</span><span class="ph">そこに出るよ。</span><br>
     <span class="ph">背景が<b>暖色</b>のときは</span><span class="ph">山のカードに<b>勝てる手</b>が</span><span class="ph">何色でもOK。</span><br>
     <span class="ph"><b>あいこ</b>は</span><span class="ph">同じ色のときだけ</span><span class="ph">出せるよ。</span><br>
-    <span class="ph">同じ色が<b>3枚</b>続くと</span><span class="ph"><b>ぎゃくてん！</b></span><span class="ph">背景が<b>寒色</b>になって、</span><span class="ph">今度は負ける手が</span><span class="ph">何色でもOKに。</span><br>
+    <span class="ph"><b>3つの山</b>の一番上が</span><span class="ph">全部同じ色になると</span><span class="ph"><b>ぎゃくてん！</b></span><span class="ph">背景が<b>寒色</b>になって</span><span class="ph">BGMも転調、</span><span class="ph">今度は負ける手が</span><span class="ph">何色でもOKに。</span><span class="ph">また全部同じ色に</span><span class="ph">そろうと元に戻るよ。</span><br>
     <span class="ph">だれも出せなくなったら</span><span class="ph">場を流して</span><span class="ph">「せーの」で再開。</span><br>
     <span class="ph">出せないカードを押すと</span><span class="ph">0.5秒フリーズ！</span><br>
     <span class="ph">手札を先に</span><span class="ph">出し切った人の勝ち。</span><span class="ph">3本勝負だよ。</span><br>
@@ -299,7 +299,7 @@ function createRound(nPlayers,rng){
   const deck=shuffle(buildDeck(nPlayers),rng);
   const players=[];
   for(let p=0;p<nPlayers;p++)players.push(sortHand(deck.splice(0,handSize(nPlayers))));
-  const st={n:nPlayers,players,deck,piles:[],history:[],reversed:false,streakColor:-1,streak:0,winner:-1,plays:0,flips:0,resets:0,lastPile:-1};
+  const st={n:nPlayers,players,deck,piles:[],history:[],reversed:false,winner:-1,plays:0,flips:0,resets:0,lastPile:-1};
   dealField(st);
   ensurePlayableField(st);
   return st;
@@ -318,12 +318,22 @@ function dealField(st){
   st.piles=picked.map(c=>[c]);
   st.history=picked.map(c=>c.c);
   st.reversed=false;st.lastPile=-1;
-  const last=st.history[2];
-  st.streakColor=last;
-  st.streak=st.history[1]===last?2:1;
   return picked;
 }
 function pileTops(st){return st.piles.map(pile=>pile[pile.length-1]);}
+// 3山の一番上の色のそろい具合。全部同色なら allSame
+function topsInfo(tops){
+  const counts=[0,0,0,0];
+  tops.forEach(t=>counts[t.c]++);
+  let maxColor=0;
+  counts.forEach((n,c)=>{if(n>counts[maxColor])maxColor=c;});
+  return {maxColor,maxCount:counts[maxColor],allSame:counts[maxColor]===tops.length};
+}
+// card を pileIdx の山に出した後の、3山の上のそろい具合
+function resultInfo(st,card,pileIdx){
+  const tops=pileTops(st);tops[pileIdx]=card;
+  return topsInfo(tops);
+}
 // カードが出せる山の番号一覧（左から順）
 function playablePiles(st,card){
   const out=[];
@@ -347,19 +357,27 @@ function playCardToPile(st,p,idx,pileIdx){
   st.lastPile=pileIdx;
   st.plays++;
   if(hand.length===0){st.winner=p;return 'win';}
-  if(card.c===st.streakColor)st.streak++;else{st.streakColor=card.c;st.streak=1;}
-  if(st.streak>=3){st.reversed=!st.reversed;st.flips++;st.streak=0;st.streakColor=-1;return 'flip';}
+  // 出した結果、3つの山の一番上が全部同じ色になったらぎゃくてん。
+  // 同色のまま重ねて全部同色のまま、でもそのたびに反転する。
+  if(topsInfo(pileTops(st)).allSame){st.reversed=!st.reversed;st.flips++;return 'flip';}
   return 'ok';
 }
-// p番が手札indexのカードを出す。出せる山へ自動配置（複数あれば左端）。早出しモード用。
+// 早出しの自動配置先: 3山が全部同色になる山があればそこ、なければ左端の出せる山。
+function autoPile(st,card){
+  const targets=playablePiles(st,card);
+  if(targets.length===0)return -1;
+  const flipPile=targets.find(pi=>resultInfo(st,card,pi).allSame);
+  return flipPile!==undefined?flipPile:targets[0];
+}
+// p番が手札indexのカードを出す。出せる山へ自動配置。早出しモード用。
 // 戻り値: 'ok'|'flip'|'win'|'ng'
 function playCard(st,p,idx){
   if(st.winner>=0)return 'ng';
   const card=st.players[p][idx];
   if(!card)return 'ng';
-  const targets=playablePiles(st,card);
-  if(targets.length===0)return 'ng';
-  return playCardToPile(st,p,idx,targets[0]);
+  const target=autoPile(st,card);
+  if(target<0)return 'ng';
+  return playCardToPile(st,p,idx,target);
 }
 // 🙅ペナルティ: 山札から1枚引く。山札が尽きたら山の上以外を混ぜて山札に戻す。
 function drawPenalty(st,p){
@@ -390,7 +408,7 @@ function flushIfStuck(st){
   return true;
 }
 if(typeof module!=='undefined'&&module.exports){
-  module.exports={beats,playable,buildDeck,handSize,createRound,playCard,playCardToPile,drawPenalty,flushIfStuck,anyPlayable,pileTops,playablePiles,sortHand};
+  module.exports={beats,playable,buildDeck,handSize,createRound,playCard,playCardToPile,drawPenalty,flushIfStuck,anyPlayable,pileTops,playablePiles,sortHand,topsInfo,resultInfo,autoPile};
 }
 </script>
 <script>
@@ -430,7 +448,7 @@ const SE={
   play(){tone(520,0,.1,'square',.16,1040);tone(1560,.05,.12,'triangle',.14);},
   cpu(){tone(392,0,.1,'square',.1,587);},
   ng(){tone(180,0,.22,'sawtooth',.14,90);},
-  flip(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.22,'square',.16));tone(2093,.3,.3,'triangle',.12);},
+  flip(rev){const seq=rev?[523,659,784,1047]:[1047,784,659,523];seq.forEach((f,i)=>tone(f,i*.07,.22,'square',.16));tone(rev?2093:1047,.3,.3,'triangle',.12);},
   count(){tone(440,0,.14,'square',.16);},
   turn(){tone(1319,0,.13,'sine',.22);tone(1760,.09,.2,'sine',.2);},   // 自分の番の合図「ピッ♪」
   turnCpu(){tone(587,0,.12,'sine',.1);},
@@ -441,19 +459,23 @@ const SE={
 };
 const BASS=[131,131,196,131,147,147,220,147,165,165,247,165,175,175,262,196];
 const ARP=[523,659,784,659,587,740,880,740,659,784,988,784,698,880,1047,880];
+// ぎゃくてん中は短調に転調（イ短調・低め）して、聞いて分かるようにする
+const BASS_REV=[110,110,165,110,131,131,196,131,98,98,147,98,110,110,165,147];
+const ARP_REV=[440,523,659,523,494,587,740,587,523,659,784,659,587,698,880,740];
 function bgmTick(){
   if(!AC||!bgmOn)return;
   const i=bgmStep%16;
+  const rev=!!(G&&G.st&&G.st.reversed);   // 反転のたび次の音から転調／復帰
   const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
-  o.type='triangle';o.frequency.value=BASS[i];
+  o.type='triangle';o.frequency.value=(rev?BASS_REV:BASS)[i];
   g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);
   o.connect(g);g.connect(master);o.start(t);o.stop(t+.25);
-  if(i%2===0)toneBgm(ARP[i]);
+  if(i%2===0)toneBgm((rev?ARP_REV:ARP)[i],rev);
   bgmStep++;
 }
-function toneBgm(f){
+function toneBgm(f,rev){
   const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
-  o.type='square';o.frequency.value=f;
+  o.type=rev?'triangle':'square';o.frequency.value=f;
   g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
   o.connect(g);g.connect(master);o.start(t);o.stop(t+.2);
 }
@@ -597,18 +619,23 @@ function render(){
     fw.appendChild(wrap);
   });
   $('turnInfo').textContent=turnInfoText();
-  // ストリーク表示
+  // 3山の一番上の色表示（そろい具合が一目で分かる）
   const sk=$('streak');sk.innerHTML='';
+  const tops=pileTops(st),info=topsInfo(tops);
   const label=document.createElement('span');
-  label.textContent=st.streak>0?COLOR_NAMES[st.streakColor]+'が':'';
+  label.textContent='山の上';
   sk.appendChild(label);
-  for(let i=0;i<3;i++){
-    const pip=document.createElement('span');pip.className='pip'+(i<st.streak?' fill':'');
-    if(i<st.streak){pip.style.background=COLOR_HEX[st.streakColor];pip.style.color=COLOR_HEX[st.streakColor];}
+  tops.forEach(t=>{
+    const pip=document.createElement('span');pip.className='pip fill';
+    pip.style.background=COLOR_HEX[t.c];pip.style.color=COLOR_HEX[t.c];
     sk.appendChild(pip);
-  }
+  });
   const tail=document.createElement('span');
-  tail.textContent=st.streak===2?'あと1枚でぎゃくてん！':st.streak>0?'そろってる':'';
+  tail.textContent=info.allSame
+    ? COLOR_NAMES[info.maxColor]+'が3山そろった！'
+    : info.maxCount===2
+      ? COLOR_NAMES[info.maxColor]+'が2山！ あと1山でぎゃくてん！'
+      : '全部そろうとぎゃくてん！';
   sk.appendChild(tail);
   // スコア
   $('scoreBoard').innerHTML=G.names.map((n,i)=>
@@ -751,7 +778,7 @@ function afterPlayTurn(p,res){
   if(res==='win'){render();roundEnd(p);return;}
   if(G.cpuFlags[p])SE.cpu();else SE.play();
   if(res==='flip'){
-    SE.flip();bigText('ぎゃくてん！',950);busy=true;
+    SE.flip(G.st.reversed);bigText(G.st.reversed?'ぎゃくてん！':'もどった！',950);busy=true;
     G.turn=(G.turn+1)%cfg.num;   // 間のあいだ「つぎは ○○！」と予告できるよう先に進める
     render();
     const fw=$('fieldWrap');fw.classList.remove('flipFx');void fw.offsetWidth;fw.classList.add('flipFx');
@@ -781,16 +808,18 @@ function cpuTurnMove(p){
     let best=-1e9;
     options.forEach(o=>{
       const card=hand[o.idx];let score=Math.random()*2;
-      if(card.c===st.streakColor)score+=st.streak===2?6:2;
+      const ri=resultInfo(st,card,o.pile);
+      if(ri.allSame)score+=6;else if(ri.maxCount===2)score+=2;
       const tops=pileTops(st);tops[o.pile]=card;
-      const rev=st.streak===2&&card.c===st.streakColor?!st.reversed:st.reversed;
+      const rev=ri.allSame?!st.reversed:st.reversed;
       for(let q=0;q<cfg.num;q++){if(q===p)continue;
         st.players[q].forEach(c=>{if(tops.some(t=>playable(c,t,rev)))score-=.15;});}
       if(score>best){best=score;pick=o;}
     });
   }else{
-    const same=options.filter(o=>hand[o.idx].c===st.streakColor);
-    const pool=(cfg.lv===1&&same.length&&Math.random()<.45)?same:options;
+    // ふつう: 3山をそろえて反転を狙う手を少し優先
+    const aim=options.filter(o=>resultInfo(st,hand[o.idx],o.pile).maxCount>=2);
+    const pool=(cfg.lv===1&&aim.length&&Math.random()<.45)?aim:options;
     pick=pool[Math.floor(Math.random()*pool.length)];
   }
   const res=playCardToPile(st,p,pick.idx,pick.pile);
@@ -864,7 +893,7 @@ function cancelDrag(){cleanupDrag();}
 function afterPlay(p,res){
   if(res==='win'){render();roundEnd(p);return;}
   if(res==='flip'){
-    SE.flip();bigText('ぎゃくてん！',950);render();
+    SE.flip(G.st.reversed);bigText(G.st.reversed?'ぎゃくてん！':'もどった！',950);render();
     busy=true;clearCpuTimers();
     const fw=$('fieldWrap');fw.classList.remove('flipFx');void fw.offsetWidth;fw.classList.add('flipFx');
     later(()=>{fw.classList.remove('flipFx');if(!G||G.over)return;busy=false;scheduleCpus();checkStuck();},950);
@@ -889,9 +918,9 @@ function cpuMove(p){
   const options=[];
   hand.forEach((card,idx)=>{if(playablePiles(st,card).length>0)options.push(idx);});
   if(options.length===0)return;
-  // ストリーク色を少し優先して反転を狙う
-  const same=options.filter(i=>hand[i].c===st.streakColor);
-  const pool=(same.length&&Math.random()<.45)?same:options;
+  // 3山をそろえて反転を狙う手を少し優先
+  const aim=options.filter(i=>resultInfo(st,hand[i],autoPile(st,hand[i])).maxCount>=2);
+  const pool=(aim.length&&Math.random()<.45)?aim:options;
   const idx=pool[Math.floor(Math.random()*pool.length)];
   const res=playCard(st,p,idx);
   afterPlay(p,res);
