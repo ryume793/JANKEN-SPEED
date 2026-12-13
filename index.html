@@ -147,9 +147,8 @@ body.turnMode #turnDots{display:flex}
 .zone.turn .zoneHead .who::after{content:" ◀ いまの番";color:#ffd54f}
 /* C: 番の手札は浮き上がって光り、番でない手札は沈んで暗い */
 .zone.turn .handRow .card{animation:cardFloat .5s ease-in-out infinite alternate;box-shadow:0 14px 22px rgba(0,0,0,.5),0 0 16px rgba(255,213,79,.95),inset 0 0 0 3px #fff}
-.zone.turn .cpuBacks .back{animation:cardFloat .5s ease-in-out infinite alternate;box-shadow:0 8px 14px rgba(0,0,0,.5),0 0 12px rgba(255,213,79,.9),inset 0 0 0 2px #fff}
 @keyframes cardFloat{from{transform:translateY(-3px)}to{transform:translateY(-11px)}}
-.zone.waiting .handRow .card,.zone.waiting .cpuBacks .back{filter:brightness(.66) saturate(.8);transform:translateY(4px)}
+.zone.waiting .handRow .card{filter:brightness(.66) saturate(.8);transform:translateY(4px)}
 .cpuBacks .back{transition:transform .18s,filter .18s}
 .zone.ngFlash{border-color:#ff5252}
 .zone.ngFlash::after{content:"🙅";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;background:rgba(120,0,0,.35);border-radius:15px;z-index:3}
@@ -157,6 +156,18 @@ body.turnMode #turnDots{display:flex}
 .dragClone{position:fixed;z-index:40;pointer-events:none;margin:0;transform:translate(-50%,-58%) scale(1.12) rotate(-4deg);box-shadow:0 16px 34px rgba(0,0,0,.55)}
 .card.dragSrc{opacity:.35}
 .pile.dropTarget .card{outline:4px solid #fff;outline-offset:3px;filter:brightness(1.18)}
+/* ターン制CPU対戦: 上にコンピュータ、真ん中に場、下に自分の手札 */
+body.turnMode.cpuMode #zones{display:contents}
+body.turnMode.cpuMode #topBar{order:0}
+body.turnMode.cpuMode #others{order:1}
+body.turnMode.cpuMode #center{order:2}
+body.turnMode.cpuMode #myZone{order:3;width:100%}
+body.turnMode.cpuMode #others .zone{padding:5px 10px 7px}
+body.turnMode.cpuMode .cpuBacks{min-height:34px}
+body.turnMode.cpuMode .cpuBacks .back{width:23px;height:34px}
+/* メーターは自分の番だけ（CPUの番・待ち時間は出さない） */
+body.turnMode .zone .tbar{display:none}
+body.turnMode .zone.turn.humanZone .tbar{display:block}
 @media (max-height:700px){#center{gap:5px}.ordChip{padding:2px 8px 3px;font-size:12px}#modeBanner{padding:5px 16px}#turnDots{min-height:15px}.tdot{width:13px;height:13px}#ringNum{width:36px;height:36px;font-size:22px;bottom:-12px}}
 @media (max-height:640px){.handRow .card{width:44px;height:60px;font-size:27px}.zone.me .handRow .card{width:50px;height:68px;font-size:31px}.pile .card{width:92px;height:130px;font-size:56px}#fieldWrap{min-height:130px}}
 </style>
@@ -565,7 +576,7 @@ function renderTurnOrder(){
 function turnInfoText(){
   if(cfg.style!=='turn'||!G||!G.st)return '';
   const cur=G.names[G.turn],next=G.names[(G.turn+1)%cfg.num];
-  if(G.ngPlayer>=0)return '🙅 '+G.names[G.ngPlayer]+' は出せなかった…';
+  if(G.ngPlayer>=0)return G.cpuFlags[G.ngPlayer]?G.names[G.ngPlayer]+' は1枚引いたよ':'🙅 '+G.names[G.ngPlayer]+' は出せなかった…';
   if(G.turnActive){
     if(!G.cpuFlags[G.turn])return cfg.mode==='cpu'?'あなたの番！ いま出せるよ':'▶ '+cur+' の番！ いま出せるよ';
     return cur+' の番… つぎは '+next+'！';
@@ -578,12 +589,13 @@ function remainColor(remain){return remain>2000?'#69f0ae':remain>1000?'#ffd54f':
 function updateTurnFx(){
   const ring=$('ringSvg'),num=$('ringNum'),edge=$('turnEdge'),bar=$('turnTopBar');
   if(!ring)return;
-  const active=!!(cfg.style==='turn'&&G&&G.st&&G.turnActive&&!busy&&!G.over&&G.st.winner<0);
+  const active=!!(cfg.style==='turn'&&G&&G.st&&G.turnActive&&!busy&&!G.over&&G.st.winner<0&&!G.cpuFlags[G.turn]);
   ring.classList.toggle('on',active);
   num.classList.toggle('on',active);
   bar.classList.toggle('on',active);
   // ふちの光は人間の番だけ（みんなで対戦では毎回、CPUの番では光らない）
-  edge.classList.toggle('on',active&&!G.cpuFlags[G.turn]);
+  edge.classList.toggle('on',active);
+  $('turnDots').style.display=active?'flex':'none';
   const dots=document.querySelectorAll('#turnDots .tdot');
   if(!active){dots.forEach(d=>d.classList.remove('fill'));return;}
   const remain=Math.max(0,G.turnDeadline-Date.now());
@@ -604,6 +616,7 @@ function render(){
   const st=G.st;
   document.body.classList.toggle('reversed',st.reversed);
   document.body.classList.toggle('turnMode',cfg.style==='turn');
+  document.body.classList.toggle('cpuMode',cfg.mode==='cpu');
   renderTurnOrder();
   $('modeBanner').innerHTML=st.reversed
     ? '<span class="ph">❄ ぎゃくてん中！</span><span class="ph">負ける手を出そう！</span>'
@@ -654,14 +667,14 @@ function render(){
 function zoneEl(p){
   const st=G.st,hand=st.players[p];
   const zone=document.createElement('div');
-  zone.className='zone'+((cfg.mode==='cpu'&&p===0)||(cfg.mode==='local'&&p===cfg.num-1)?' me':'');
+  zone.className='zone'+((cfg.mode==='cpu'&&p===0)||(cfg.mode==='local'&&p===cfg.num-1)?' me':'')+(G.cpuFlags[p]?' cpuZone':' humanZone');
   zone.id='zone'+p;
   if(Date.now()<G.frozenUntil[p])zone.classList.add('frozen');
   if(cfg.style==='turn'){
     if(p===G.turn&&G.turnActive&&!busy)zone.classList.add('turn');
     else zone.classList.add('waiting');
   }
-  if(p===G.ngPlayer)zone.classList.add('ngFlash');
+  if(p===G.ngPlayer&&!G.cpuFlags[p])zone.classList.add('ngFlash');
   const head=document.createElement('div');head.className='zoneHead';
   head.innerHTML=`<span class="who" style="color:${P_COLORS[p]}">${G.names[p]}</span><span class="rest">のこり ${hand.length}枚</span>`;
   zone.appendChild(head);
@@ -742,12 +755,11 @@ function updateTurnBars(){
   const remain=Math.max(0,G.turnDeadline-Date.now());
   for(let p=0;p<cfg.num;p++){
     const fill=$('tfill'+p);if(!fill)continue;
-    const d=(p-G.turn+cfg.num)%cfg.num;
-    const est=d===0?remain:remain+d*TURN_MS;
-    const frac=Math.max(0,Math.min(1,est/(cfg.num*TURN_MS)));
+    if(p!==G.turn||G.cpuFlags[p]){fill.style.width='0%';continue;}
+    const frac=Math.max(0,Math.min(1,remain/TURN_MS));
     fill.style.width=(frac*100)+'%';
-    fill.classList.toggle('low',d===0&&remain<1000);
-    fill.style.background=d===0?remainColor(remain):'';
+    fill.classList.toggle('low',remain<1000);
+    fill.style.background=remainColor(remain);
   }
 }
 function endTurnClock(){stopTurnClock();clearCpuTimers();cancelDrag();if(G)G.turnActive=false;updateTurnFx();}
@@ -757,8 +769,10 @@ function turnTimeout(){
   const p=G.turn;
   endTurnClock();busy=true;
   drawPenalty(G.st,p);
-  G.ngPlayer=p;SE.ng();bigText('🙅',800);render();
-  later(()=>{G.ngPlayer=-1;if(!G||G.over)return;busy=false;advanceTurn();},850);
+  G.ngPlayer=p;
+  if(G.cpuFlags[p]){render();}   // CPUの🙅は出さない。静かに1枚引いて次へ
+  else{SE.ng();bigText('🙅',800);render();}
+  later(()=>{G.ngPlayer=-1;if(!G||G.over)return;busy=false;advanceTurn();},G.cpuFlags[p]?500:850);
 }
 function flushTurn(){
   busy=true;endTurnClock();
@@ -801,7 +815,7 @@ function cpuTurnMove(p){
   const st=G.st,hand=st.players[p];
   const options=[];   // {idx,pile}
   hand.forEach((card,idx)=>playablePiles(st,card).forEach(pile=>options.push({idx,pile})));
-  if(options.length===0)return;   // 出せない→3秒切れで🙅
+  if(options.length===0){turnTimeout();return;}   // 出せないCPUは待たせず静かに1枚引く
   let pick;
   if(cfg.lv===2){
     // むつかしい: 反転を狙いつつ、相手が出せる手を減らす山を選ぶ
