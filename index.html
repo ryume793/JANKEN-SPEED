@@ -63,9 +63,14 @@ h2{font-size:26px;margin:8px 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 #center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0;width:100%}
 #modeBanner{font-size:clamp(17px,5vw,23px);font-weight:900;padding:7px 22px;border-radius:999px;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.5);text-align:center}
 body.reversed #modeBanner{background:#ff4081;border-color:#fff;box-shadow:0 0 26px #ff4081}
-#fieldWrap{position:relative}
-#fieldCard{width:min(38vw,150px);height:min(53vw,210px);font-size:min(22vw,92px)}
+#fieldWrap{position:relative;display:flex;align-items:center;justify-content:center;min-height:min(53vw,210px)}
+#fieldWrap .card{margin:0 -14px}
+#fieldWrap .old1{width:min(27vw,104px);height:min(38vw,148px);font-size:min(16vw,64px);transform:rotate(-9deg);filter:brightness(.82)}
+#fieldWrap .old2{width:min(31vw,122px);height:min(44vw,172px);font-size:min(18vw,74px);transform:rotate(6deg);filter:brightness(.92)}
+#fieldCard{width:min(38vw,150px);height:min(53vw,210px);font-size:min(22vw,92px);z-index:2}
 #fieldCard.pop{animation:pop .28s cubic-bezier(.2,1.6,.4,1)}
+#fieldWrap.flipFx{animation:flipFx .9s ease-in-out}
+@keyframes flipFx{0%{transform:scale(1)}25%{transform:scale(1.14) rotate(-3deg);filter:hue-rotate(160deg) saturate(2)}55%{transform:scale(.94) rotate(3deg)}100%{transform:scale(1);filter:none}}
 @keyframes pop{0%{transform:scale(1.55) rotate(-7deg)}100%{transform:scale(1) rotate(0)}}
 #streak{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:800;min-height:24px}
 .pip{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.65);background:transparent}
@@ -80,8 +85,6 @@ body.reversed #modeBanner{background:#ff4081;border-color:#fff;box-shadow:0 0 26
 .handRow{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;min-height:64px;align-items:center}
 .handRow .card{width:52px;height:72px;font-size:32px;cursor:pointer;transition:transform .12s,filter .12s}
 .zone.me .handRow .card{width:60px;height:84px;font-size:38px}
-.handRow .card.playable{box-shadow:0 0 0 3px #fff,0 0 18px 4px rgba(255,213,79,.95);transform:translateY(-6px)}
-.handRow .card.unplayable{filter:brightness(.55) saturate(.6)}
 .handRow .card:active{transform:scale(.93)}
 .cpuBacks{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:40px;align-items:center}
 .cpuBacks .back{width:26px;height:38px;border-radius:6px;background:repeating-linear-gradient(45deg,#5e35b1 0 6px,#4527a0 6px 12px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 2px 5px rgba(0,0,0,.4)}
@@ -99,7 +102,7 @@ body.reversed #modeBanner{background:#ff4081;border-color:#fff;box-shadow:0 0 26
 .subBtn{font-size:17px;font-weight:800;background:rgba(255,255,255,.15);color:#fff;border:3px solid rgba(255,255,255,.5);padding:12px 34px;border-radius:999px;cursor:pointer;font-family:inherit;margin:6px}
 .confetti{position:fixed;top:-16px;z-index:30;pointer-events:none;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-@media (max-height:640px){.handRow .card{width:44px;height:60px;font-size:27px}.zone.me .handRow .card{width:50px;height:68px;font-size:31px}#fieldCard{width:104px;height:146px;font-size:62px}}
+@media (max-height:640px){.handRow .card{width:44px;height:60px;font-size:27px}.zone.me .handRow .card{width:50px;height:68px;font-size:31px}#fieldCard{width:104px;height:146px;font-size:62px}#fieldWrap{min-height:146px}#fieldWrap .old1{width:72px;height:102px;font-size:44px}#fieldWrap .old2{width:86px;height:122px;font-size:52px}}
 </style>
 </head>
 <body>
@@ -226,10 +229,21 @@ function createRound(nPlayers,rng){
   return st;
 }
 function dealField(st){
-  if(st.deck.length===0){st.deck=shuffle(st.pile.splice(0));}   // 山が尽きたら場を混ぜ直す
-  const card=st.deck.pop();
-  st.pile=[card];st.reversed=false;st.streakColor=card.c;st.streak=1;
-  return card;
+  // スタート前に場へ3枚置く（3枚同色でいきなり反転しないよう最後の1枚は調整）
+  st.pile=[];
+  while(st.pile.length<3){
+    if(st.deck.length===0){st.deck=shuffle(st.pile.splice(0));}
+    let idx=st.deck.length-1;
+    if(st.pile.length===2&&st.pile[0].c===st.pile[1].c){
+      const alt=st.deck.findIndex(c=>c.c!==st.pile[0].c);
+      if(alt>=0)idx=alt;
+    }
+    st.pile.push(st.deck.splice(idx,1)[0]);
+  }
+  const top=st.pile[2];
+  st.reversed=false;st.streakColor=top.c;
+  st.streak=st.pile[1].c===top.c?2:1;
+  return top;
 }
 function topCard(st){return st.pile[st.pile.length-1];}
 function anyPlayable(st){
@@ -352,7 +366,7 @@ function confetti(){
 }
 
 /* ===== ゲーム進行 ===== */
-const CPU_DELAY=[[650,1100],[420,760],[240,460]];   // かんたん/ふつう/むつかしい 反応時間ms
+const CPU_DELAY=[[1200,1800],[900,1400],[600,1000]];   // かんたん/ふつう/むつかしい 反応時間ms
 const P_COLORS=['#ffd54f','#4fc3f7','#aed581','#f48fb1'];
 function startMatch(){
   const names=[],cpuFlags=[];
@@ -362,19 +376,24 @@ function startMatch(){
   }else{
     for(let i=0;i<cfg.num;i++){names.push((i+1)+'P');cpuFlags.push(false);}
   }
-  G={wins:new Array(cfg.num).fill(0),names,cpuFlags,over:false,timers:[],frozenUntil:new Array(cfg.num).fill(0),st:null};
+  G={wins:new Array(cfg.num).fill(0),names,cpuFlags,over:false,timers:[],cpuTimers:{},frozenUntil:new Array(cfg.num).fill(0),st:null};
   show('gameScr');startBgm();
   startRound();
 }
-function clearTimers(){if(G){G.timers.forEach(clearTimeout);G.timers=[];}}
+function clearTimers(){if(G){G.timers.forEach(clearTimeout);G.timers=[];clearCpuTimers();}}
+function clearCpuTimers(){if(G&&G.cpuTimers){Object.values(G.cpuTimers).forEach(clearTimeout);G.cpuTimers={};}}
 function later(fn,ms){const id=setTimeout(fn,ms);if(G)G.timers.push(id);return id;}
 function startRound(){
   clearTimers();busy=true;
   G.st=createRound(cfg.num);
   G.frozenUntil=new Array(cfg.num).fill(0);
   render();
-  bigText('せーの！',650);SE.count();
-  later(()=>{bigText('スタート！',600);SE.go();busy=false;scheduleCpus();checkStuck();},700);
+  countdown();
+}
+function countdown(){
+  busy=true;
+  ['3','2','1'].forEach((n,i)=>later(()=>{bigText(n,520);SE.count();},i*600));
+  later(()=>{bigText('スタート！',600);SE.go();busy=false;scheduleCpus();checkStuck();},1800);
 }
 function cardEl(card,count){
   const d=document.createElement('div');
@@ -388,10 +407,14 @@ function render(){
   $('modeBanner').innerHTML=st.reversed
     ? '<span class="ph">ぎゃくてん中！</span><span class="ph">負ける手を出そう！</span>'
     : '<span class="ph">勝てる手を</span><span class="ph">出そう！</span>';
-  const fc=$('fieldCard');
-  fc.className='card c'+top.c;
-  fc.innerHTML='<span class="hand">'+HANDS[top.h]+'</span>';
-  fc.classList.remove('pop');void fc.offsetWidth;fc.classList.add('pop');
+  const fw=$('fieldWrap');fw.innerHTML='';
+  const last3=st.pile.slice(-3);
+  last3.forEach((card,i)=>{
+    const el=cardEl(card,1);
+    if(i===last3.length-1){el.id='fieldCard';el.classList.add('pop');}
+    else el.classList.add(i===0?'old1':'old2');
+    fw.appendChild(el);
+  });
   // ストリーク表示
   const sk=$('streak');sk.innerHTML='';
   const label=document.createElement('span');
@@ -443,7 +466,6 @@ function zoneEl(p){
     });
     groups.forEach(g=>{
       const el=cardEl(g.card,g.count);
-      el.classList.add(playable(g.card,top,st.reversed)?'playable':'unplayable');
       el.addEventListener('pointerdown',e=>{e.preventDefault();humanPlay(p,g.card);});
       row.appendChild(el);
     });
@@ -469,8 +491,14 @@ function humanPlay(p,card){
 }
 function afterPlay(p,res){
   if(res==='win'){render();roundEnd(p);return;}
-  if(res==='flip'){SE.flip();bigText('ぎゃくてん！',950);}
-  else if(G.cpuFlags[p])SE.cpu();else SE.play();
+  if(res==='flip'){
+    SE.flip();bigText('ぎゃくてん！',950);render();
+    busy=true;clearCpuTimers();
+    const fw=$('fieldWrap');fw.classList.remove('flipFx');void fw.offsetWidth;fw.classList.add('flipFx');
+    later(()=>{fw.classList.remove('flipFx');if(!G||G.over)return;busy=false;scheduleCpus();checkStuck();},950);
+    return;
+  }
+  if(G.cpuFlags[p])SE.cpu();else SE.play();
   render();
   scheduleCpus();
   checkStuck();
@@ -479,7 +507,8 @@ function scheduleCpus(){
   if(cfg.mode!=='cpu'||busy||!G||G.over||G.st.winner>=0)return;
   const [lo,hi]=CPU_DELAY[cfg.lv];
   for(let p=1;p<cfg.num;p++){
-    later(()=>cpuMove(p),lo+Math.random()*(hi-lo));
+    clearTimeout(G.cpuTimers[p]);
+    G.cpuTimers[p]=setTimeout(()=>cpuMove(p),lo+Math.random()*(hi-lo));
   }
 }
 function cpuMove(p){
@@ -503,8 +532,7 @@ function checkStuck(){
     if(!G||G.over)return;
     flushIfStuck(G.st);
     render();
-    bigText('せーの！',650);SE.count();
-    later(()=>{bigText('スタート！',550);SE.go();busy=false;scheduleCpus();checkStuck();},700);
+    countdown();
   },650);
 }
 function roundEnd(p){
