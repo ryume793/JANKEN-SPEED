@@ -11,9 +11,10 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;color:#fff}
-body{background:#1b1040}
-#bg{position:fixed;inset:0;background:radial-gradient(circle at 50% 38%,#4a2a9e 0%,#241257 55%,#12082e 100%);transition:filter .45s}
-body.reversed #bg{filter:hue-rotate(160deg) saturate(1.5)}
+body{background:#4a1a00}
+#bg{position:fixed;inset:0;background:radial-gradient(circle at 50% 38%,#ff9a3d 0%,#e65100 52%,#5d1600 100%)}
+#bg::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#29b6f6 0%,#1565c0 52%,#041e42 100%);opacity:0;transition:opacity .45s}
+body.reversed #bg::before{opacity:1}
 #bg::after{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(255,255,255,.045) 0 6deg,transparent 6deg 12deg)}
 .ph{display:inline-block}
 .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;z-index:2;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
@@ -61,16 +62,18 @@ h2{font-size:26px;margin:8px 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 .scoreChip{background:rgba(0,0,0,.4);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:800}
 .scoreChip .star{color:#ffd54f}
 #center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0;width:100%}
-#modeBanner{font-size:clamp(17px,5vw,23px);font-weight:900;padding:7px 22px;border-radius:999px;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.5);text-align:center}
-body.reversed #modeBanner{background:#ff4081;border-color:#fff;box-shadow:0 0 26px #ff4081}
-#fieldWrap{position:relative;display:flex;align-items:center;justify-content:center;min-height:min(53vw,210px)}
-#fieldWrap .card{margin:0 -14px}
-#fieldWrap .old1{width:min(27vw,104px);height:min(38vw,148px);font-size:min(16vw,64px);transform:rotate(-9deg);filter:brightness(.82)}
-#fieldWrap .old2{width:min(31vw,122px);height:min(44vw,172px);font-size:min(18vw,74px);transform:rotate(6deg);filter:brightness(.92)}
-#fieldCard{width:min(38vw,150px);height:min(53vw,210px);font-size:min(22vw,92px);z-index:2}
-#fieldCard.pop{animation:pop .28s cubic-bezier(.2,1.6,.4,1)}
+#modeBanner{font-size:clamp(17px,5vw,23px);font-weight:900;padding:7px 22px;border-radius:999px;background:rgba(191,54,12,.72);border:3px solid #ffcc80;box-shadow:0 0 22px rgba(255,138,0,.65);text-align:center}
+body.reversed #modeBanner{background:rgba(2,71,140,.78);border-color:#b3e5fc;box-shadow:0 0 26px rgba(41,182,246,.8)}
+#fieldWrap{position:relative;display:flex;align-items:center;justify-content:center;gap:min(3.5vw,16px);min-height:min(42vw,176px)}
+.pile{position:relative}
+.pile::before,.pile::after{content:"";position:absolute;inset:0;border-radius:12px;background:rgba(255,255,255,.55);box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.pile::before{transform:translate(-4px,4px) rotate(-3deg)}
+.pile::after{transform:translate(4px,4px) rotate(3deg)}
+.pile .card{width:min(28vw,124px);height:min(40vw,174px);font-size:min(17vw,78px);z-index:2}
+.pile .card.pop{animation:pop .28s cubic-bezier(.2,1.6,.4,1)}
+.pile .pileCnt{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px}
 #fieldWrap.flipFx{animation:flipFx .9s ease-in-out}
-@keyframes flipFx{0%{transform:scale(1)}25%{transform:scale(1.14) rotate(-3deg);filter:hue-rotate(160deg) saturate(2)}55%{transform:scale(.94) rotate(3deg)}100%{transform:scale(1);filter:none}}
+@keyframes flipFx{0%{transform:scale(1)}25%{transform:scale(1.14) rotate(-3deg);filter:brightness(1.5) saturate(1.8)}55%{transform:scale(.94) rotate(3deg)}100%{transform:scale(1);filter:none}}
 @keyframes pop{0%{transform:scale(1.55) rotate(-7deg)}100%{transform:scale(1) rotate(0)}}
 #streak{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:800;min-height:24px}
 .pip{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.65);background:transparent}
@@ -102,7 +105,7 @@ body.reversed #modeBanner{background:#ff4081;border-color:#fff;box-shadow:0 0 26
 .subBtn{font-size:17px;font-weight:800;background:rgba(255,255,255,.15);color:#fff;border:3px solid rgba(255,255,255,.5);padding:12px 34px;border-radius:999px;cursor:pointer;font-family:inherit;margin:6px}
 .confetti{position:fixed;top:-16px;z-index:30;pointer-events:none;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-@media (max-height:640px){.handRow .card{width:44px;height:60px;font-size:27px}.zone.me .handRow .card{width:50px;height:68px;font-size:31px}#fieldCard{width:104px;height:146px;font-size:62px}#fieldWrap{min-height:146px}#fieldWrap .old1{width:72px;height:102px;font-size:44px}#fieldWrap .old2{width:86px;height:122px;font-size:52px}}
+@media (max-height:640px){.handRow .card{width:44px;height:60px;font-size:27px}.zone.me .handRow .card{width:50px;height:68px;font-size:31px}.pile .card{width:92px;height:130px;font-size:56px}#fieldWrap{min-height:130px}}
 </style>
 </head>
 <body>
@@ -158,9 +161,10 @@ body.reversed #modeBanner{background:#ff4081;border-color:#fff;box-shadow:0 0 26
   </div>
   <button id="startBtn">スタート！</button>
   <div class="rules">
-    <span class="ph">場のカードに</span><span class="ph"><b>勝てる手</b>は</span><span class="ph">何色でもOK。</span><br>
+    <span class="ph">場には山が<b>3つ</b>。</span><span class="ph">カードを選ぶと、</span><span class="ph">出せる山へ自動で出るよ。</span><br>
+    <span class="ph">背景が<b>暖色</b>のときは</span><span class="ph">山のカードに<b>勝てる手</b>が</span><span class="ph">何色でもOK。</span><br>
     <span class="ph"><b>あいこ</b>は</span><span class="ph">同じ色のときだけ</span><span class="ph">出せるよ。</span><br>
-    <span class="ph">同じ色が<b>3枚</b>そろうと</span><span class="ph"><b>ぎゃくてん！</b></span><span class="ph">今度は負ける手が</span><span class="ph">何色でもOKに。</span><br>
+    <span class="ph">同じ色が<b>3枚</b>続くと</span><span class="ph"><b>ぎゃくてん！</b></span><span class="ph">背景が<b>寒色</b>になって、</span><span class="ph">今度は負ける手が</span><span class="ph">何色でもOKに。</span><br>
     <span class="ph">だれも出せなくなったら</span><span class="ph">場を流して</span><span class="ph">「せーの」で再開。</span><br>
     <span class="ph">出せないカードを押すと</span><span class="ph">0.5秒フリーズ！</span><br>
     <span class="ph">手札を先に</span><span class="ph">出し切った人の勝ち。</span><span class="ph">3本勝負だよ。</span>
@@ -175,7 +179,7 @@ body.reversed #modeBanner{background:#ff4081;border-color:#fff;box-shadow:0 0 26
   </div>
   <div id="center">
     <div id="modeBanner">勝てる手を出そう！</div>
-    <div id="fieldWrap"><div class="card c0" id="fieldCard"><span class="hand">✊</span></div></div>
+    <div id="fieldWrap"></div>
     <div id="streak"></div>
   </div>
   <div id="zones">
@@ -224,55 +228,78 @@ function createRound(nPlayers,rng){
   const deck=shuffle(buildDeck(nPlayers),rng);
   const players=[];
   for(let p=0;p<nPlayers;p++)players.push(sortHand(deck.splice(0,handSize(nPlayers))));
-  const st={n:nPlayers,players,deck,pile:[],reversed:false,streakColor:-1,streak:0,winner:-1,plays:0,flips:0,resets:0};
+  const st={n:nPlayers,players,deck,piles:[],history:[],reversed:false,streakColor:-1,streak:0,winner:-1,plays:0,flips:0,resets:0,lastPile:-1};
   dealField(st);
+  ensurePlayableField(st);
   return st;
 }
 function dealField(st){
-  // スタート前に場へ3枚置く（3枚同色でいきなり反転しないよう最後の1枚は調整）
-  st.pile=[];
-  while(st.pile.length<3){
-    if(st.deck.length===0){st.deck=shuffle(st.pile.splice(0));}
+  // スタート前に場へ3つの山を置く（3枚同色でいきなり反転しないよう最後の1枚は調整）
+  const picked=[];
+  while(picked.length<3){
     let idx=st.deck.length-1;
-    if(st.pile.length===2&&st.pile[0].c===st.pile[1].c){
-      const alt=st.deck.findIndex(c=>c.c!==st.pile[0].c);
+    if(picked.length===2&&picked[0].c===picked[1].c){
+      const alt=st.deck.findIndex(c=>c.c!==picked[0].c);
       if(alt>=0)idx=alt;
     }
-    st.pile.push(st.deck.splice(idx,1)[0]);
+    picked.push(st.deck.splice(idx,1)[0]);
   }
-  const top=st.pile[2];
-  st.reversed=false;st.streakColor=top.c;
-  st.streak=st.pile[1].c===top.c?2:1;
-  return top;
+  st.piles=picked.map(c=>[c]);
+  st.history=picked.map(c=>c.c);
+  st.reversed=false;st.lastPile=-1;
+  const last=st.history[2];
+  st.streakColor=last;
+  st.streak=st.history[1]===last?2:1;
+  return picked;
 }
-function topCard(st){return st.pile[st.pile.length-1];}
+function pileTops(st){return st.piles.map(pile=>pile[pile.length-1]);}
+// カードが出せる山の番号一覧（左から順）
+function playablePiles(st,card){
+  const out=[];
+  pileTops(st).forEach((top,i)=>{if(playable(card,top,st.reversed))out.push(i);});
+  return out;
+}
 function anyPlayable(st){
-  const top=topCard(st);
-  return st.players.some(hand=>hand.some(card=>playable(card,top,st.reversed)));
+  const tops=pileTops(st);
+  return st.players.some(hand=>hand.some(card=>tops.some(top=>playable(card,top,st.reversed))));
 }
-// p番が手札indexのカードを出す。戻り値: 'ok'|'flip'|'win'|'ng'
+// p番が手札indexのカードを出す。出せる山へ自動配置（複数あれば左端）。
+// 戻り値: 'ok'|'flip'|'win'|'ng'
 function playCard(st,p,idx){
   if(st.winner>=0)return 'ng';
   const hand=st.players[p],card=hand[idx];
-  if(!card||!playable(card,topCard(st),st.reversed))return 'ng';
+  if(!card)return 'ng';
+  const targets=playablePiles(st,card);
+  if(targets.length===0)return 'ng';
+  const pileIdx=targets[0];
   hand.splice(idx,1);
-  st.pile.push(card);st.plays++;
+  st.piles[pileIdx].push(card);
+  st.history.push(card.c);
+  st.lastPile=pileIdx;
+  st.plays++;
   if(hand.length===0){st.winner=p;return 'win';}
   if(card.c===st.streakColor)st.streak++;else{st.streakColor=card.c;st.streak=1;}
   if(st.streak>=3){st.reversed=!st.reversed;st.flips++;st.streak=0;st.streakColor=-1;return 'flip';}
   return 'ok';
 }
-// 詰みなら場を流して再開。戻り値: 流したか
+// 誰か出せる場になるまで配り直す（配り直しても詰んだまま、を防ぐ）
+function ensurePlayableField(st){
+  for(let i=0;i<100&&!anyPlayable(st);i++){
+    st.deck=shuffle(st.deck.concat(st.piles.flat()));
+    dealField(st);
+  }
+}
+// 詰み（3山すべてに誰も出せない）なら場を流して再開。戻り値: 流したか
 function flushIfStuck(st){
   if(st.winner>=0||anyPlayable(st))return false;
-  const old=st.pile.splice(0);
+  st.deck=shuffle(st.deck.concat(st.piles.flat()));
   dealField(st);
-  st.deck=shuffle(st.deck.concat(old));
+  ensurePlayableField(st);
   st.resets++;
   return true;
 }
 if(typeof module!=='undefined'&&module.exports){
-  module.exports={beats,playable,buildDeck,handSize,createRound,playCard,flushIfStuck,anyPlayable,topCard,sortHand};
+  module.exports={beats,playable,buildDeck,handSize,createRound,playCard,flushIfStuck,anyPlayable,pileTops,playablePiles,sortHand};
 }
 </script>
 <script>
@@ -402,18 +429,20 @@ function cardEl(card,count){
   return d;
 }
 function render(){
-  const st=G.st,top=topCard(st);
+  const st=G.st;
   document.body.classList.toggle('reversed',st.reversed);
   $('modeBanner').innerHTML=st.reversed
-    ? '<span class="ph">ぎゃくてん中！</span><span class="ph">負ける手を出そう！</span>'
-    : '<span class="ph">勝てる手を</span><span class="ph">出そう！</span>';
+    ? '<span class="ph">❄ ぎゃくてん中！</span><span class="ph">負ける手を出そう！</span>'
+    : '<span class="ph">🔥 勝てる手を</span><span class="ph">出そう！</span>';
   const fw=$('fieldWrap');fw.innerHTML='';
-  const last3=st.pile.slice(-3);
-  last3.forEach((card,i)=>{
-    const el=cardEl(card,1);
-    if(i===last3.length-1){el.id='fieldCard';el.classList.add('pop');}
-    else el.classList.add(i===0?'old1':'old2');
-    fw.appendChild(el);
+  st.piles.forEach((pile,i)=>{
+    const wrap=document.createElement('div');wrap.className='pile';
+    const el=cardEl(pile[pile.length-1],1);
+    if(i===st.lastPile)el.classList.add('pop');
+    wrap.appendChild(el);
+    const cnt=document.createElement('span');cnt.className='pileCnt';cnt.textContent=pile.length+'枚';
+    wrap.appendChild(cnt);
+    fw.appendChild(wrap);
   });
   // ストリーク表示
   const sk=$('streak');sk.innerHTML='';
@@ -443,7 +472,7 @@ function render(){
   }
 }
 function zoneEl(p){
-  const st=G.st,top=topCard(st),hand=st.players[p];
+  const st=G.st,hand=st.players[p];
   const zone=document.createElement('div');
   zone.className='zone'+((cfg.mode==='cpu'&&p===0)||(cfg.mode==='local'&&p===cfg.num-1)?' me':'');
   zone.id='zone'+p;
@@ -480,7 +509,7 @@ function humanPlay(p,card){
   const st=G.st,hand=st.players[p];
   const idx=hand.findIndex(c=>c.c===card.c&&c.h===card.h);
   if(idx<0)return;
-  if(!playable(card,topCard(st),st.reversed)){
+  if(playablePiles(st,card).length===0){
     G.frozenUntil[p]=Date.now()+500;SE.ng();
     const z=$('zone'+p);if(z)z.classList.add('frozen');
     later(()=>{const z2=$('zone'+p);if(z2)z2.classList.remove('frozen');},520);
@@ -513,12 +542,12 @@ function scheduleCpus(){
 }
 function cpuMove(p){
   if(busy||!G||G.over||G.st.winner>=0)return;
-  const st=G.st,top=topCard(st),hand=st.players[p];
+  const st=G.st,hand=st.players[p];
   const options=[];
-  hand.forEach((card,idx)=>{if(playable(card,top,st.reversed))options.push(idx);});
+  hand.forEach((card,idx)=>{if(playablePiles(st,card).length>0)options.push(idx);});
   if(options.length===0)return;
-  // 同色を少し優先して反転を狙う
-  const same=options.filter(i=>hand[i].c===top.c);
+  // ストリーク色を少し優先して反転を狙う
+  const same=options.filter(i=>hand[i].c===st.streakColor);
   const pool=(same.length&&Math.random()<.45)?same:options;
   const idx=pool[Math.floor(Math.random()*pool.length)];
   const res=playCard(st,p,idx);
