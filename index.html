@@ -55,17 +55,17 @@ h2{font-size:26px;margin:8px 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 .card.c3{background:linear-gradient(160deg,#ffee58,#f9a825)}
 .card .cnt{position:absolute;top:-7px;right:-7px;background:#fff;color:#222;font-size:13px;font-weight:900;min-width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4);padding:0 5px}
 /* ===== ゲーム ===== */
-#gameScr{padding:calc(env(safe-area-inset-top) + 14px) 8px calc(env(safe-area-inset-bottom) + 6px);gap:6px}
+#gameScr{padding:calc(env(safe-area-inset-top) + 10px) 8px calc(env(safe-area-inset-bottom) + 10px);gap:8px}
 #topBar .soundRow{position:static;margin-left:auto}
 #topBar .sndBtn{padding:3px 7px;font-size:11px}
 #topBar{display:flex;align-items:center;gap:4px;width:100%}
-#quitBtn{border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;flex:none}
+#quitBtn{border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:2px 12px;font-size:17px;line-height:1.5;font-weight:700;cursor:pointer;font-family:inherit;flex:none}
 #scoreBoard{display:flex;gap:3px;justify-content:flex-start;flex-wrap:nowrap;min-width:0;flex:1;overflow:hidden}
-.scoreChip{background:rgba(0,0,0,.4);border-radius:999px;padding:3px 6px;font-size:11px;font-weight:800;white-space:nowrap}
+.scoreChip{background:rgba(0,0,0,.4);border-radius:999px;padding:3px 8px;font-size:13px;font-weight:800;white-space:nowrap}
 .scoreChip .star{color:#ffd54f}
-#center{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;width:100%}
-#orderCue{font-size:16px;font-weight:900;min-height:24px;line-height:24px;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.45)}
-#modeBanner{font-size:17px;font-weight:900;padding:3px 18px;border-radius:999px;background:rgba(191,54,12,.72);border:2px solid #ffcc80;box-shadow:0 0 14px rgba(255,138,0,.55);text-align:center;line-height:1.35}
+#center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1;min-height:0}
+#orderCue{font-size:18px;font-weight:900;min-height:24px;line-height:24px;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+#modeBanner{font-size:27px;font-weight:900;padding:2px 26px;letter-spacing:.06em;border-radius:999px;background:rgba(191,54,12,.72);border:2px solid #ffcc80;box-shadow:0 0 14px rgba(255,138,0,.55);text-align:center;line-height:1.35}
 body.reversed #modeBanner{background:rgba(2,71,140,.78);border-color:#b3e5fc;box-shadow:0 0 26px rgba(41,182,246,.8)}
 #fieldWrap{position:relative;display:flex;align-items:center;justify-content:center;gap:min(3.5vw,16px);min-height:min(40vw,176px)}
 .pile{position:relative}
@@ -81,7 +81,7 @@ body.reversed #modeBanner{background:rgba(2,71,140,.78);border-color:#b3e5fc;box
 .zone{background:rgba(0,0,0,.3);border:3px solid rgba(255,255,255,.22);border-radius:18px;padding:6px 8px 8px;position:relative;transition:border-color .2s}
 .zone.me{border-color:#ffd54f;background:rgba(0,0,0,.42)}
 .zone.frozen{border-color:#4fc3f7}
-.zone.frozen::after{content:"❄ フリーズ！";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#b3e5fc;background:rgba(2,60,110,.45);border-radius:15px;z-index:3}
+.zone.frozen::after{content:"❄";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;color:#b3e5fc;background:rgba(2,60,110,.45);border-radius:15px;z-index:3}
 .zoneHead{display:flex;justify-content:center;font-size:13px;font-weight:800;margin-bottom:4px}
 .handRow{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;align-items:center}
 .handRow .card{width:52px;height:72px;font-size:32px;cursor:pointer;transition:transform .12s,filter .12s}
@@ -91,7 +91,7 @@ body.reversed #modeBanner{background:rgba(2,71,140,.78);border-color:#b3e5fc;box
 .wrapP{display:flex;flex-direction:column;min-width:0}
 #others .wrapP{flex:1}
 #cpuStrip{display:flex;gap:8px;justify-content:center;width:100%;min-height:30px;align-items:center}
-.cpuChip{background:rgba(0,0,0,.38);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 16px;font-size:14px;font-weight:900;transition:transform .15s,box-shadow .15s}
+.cpuChip{background:rgba(0,0,0,.38);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 20px;font-size:17px;font-weight:900;transition:transform .15s,box-shadow .15s}
 .cpuChip.active{border-color:#fff;box-shadow:0 0 14px rgba(255,255,255,.75);transform:scale(1.08)}
 .flyCard{position:fixed;z-index:45;pointer-events:none;margin:0;transform:translate(-50%,-50%) scale(.32);transition:left .38s cubic-bezier(.25,.8,.35,1),top .38s cubic-bezier(.25,.8,.35,1),transform .38s cubic-bezier(.25,.8,.35,1);box-shadow:0 14px 30px rgba(0,0,0,.55)}
 #others .zone{flex:1;min-width:0}
@@ -117,14 +117,14 @@ body.reversed #modeBanner{background:rgba(2,71,140,.78);border-color:#b3e5fc;box
 @keyframes cardFloat{from{transform:translateY(-3px)}to{transform:translateY(-11px)}}
 .zone.waiting .handRow .card{filter:brightness(.66) saturate(.8);transform:translateY(4px)}
 .zone.ngFlash{border-color:#ff5252}
-.zone.ngFlash::after{content:"🙅";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;background:rgba(120,0,0,.35);border-radius:15px;z-index:3}
+.zone.ngFlash::after{content:"";position:absolute;inset:0;background:rgba(120,0,0,.35);border-radius:15px;z-index:3}
 .handRow .card{touch-action:none}
 .dragClone{position:fixed;z-index:40;pointer-events:none;margin:0;transform:translate(-50%,-58%) scale(1.12) rotate(-4deg);box-shadow:0 16px 34px rgba(0,0,0,.55)}
 .card.dragSrc{opacity:.35}
 .pile.dropTarget .card{outline:4px solid #fff;outline-offset:3px;filter:brightness(1.18)}
 /* 出番のタイミングは手札のすぐ上に 5・4（半透明の予告）→ 3・2・1（しっかり） */
-.turnCue{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;margin:0 auto 4px;padding:2px 22px;border-radius:999px;font-size:20px;font-weight:900;line-height:1.2;text-align:center;background:rgba(0,0,0,.38);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4);width:fit-content;max-width:96vw}
-.turnCue .cueNum{font-size:40px;font-weight:900;line-height:1;min-width:.62em}
+.turnCue{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;margin:0 auto 6px;padding:2px 26px;border-radius:999px;font-size:24px;font-weight:900;line-height:1.2;text-align:center;background:rgba(0,0,0,.38);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4);width:fit-content;max-width:96vw}
+.turnCue .cueNum{font-size:46px;font-weight:900;line-height:1;min-width:.62em}
 .turnCue.warn{opacity:.5;border:3px dashed #ffd54f;color:#fff8e1}
 .turnCue.active{background:#fff;color:#bf360c;text-shadow:none;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:cuePop .45s ease-in-out infinite alternate}
 body.reversed .turnCue.active{color:#01579b}
@@ -132,14 +132,14 @@ body.reversed .turnCue.active{color:#01579b}
 .turnCue.active.urgent .cueNum{color:#d32f2f}
 .turnCue.off{visibility:hidden}
 @keyframes cuePop{from{transform:scale(1)}to{transform:scale(1.045)}}
-/* CPU対戦: 上にコンピュータの場所、場は手札のすぐ上へ寄せて空白を作らない */
+/* CPU対戦: 上にコンピュータの場所、場は画面中央やや下（空白を上下に均す） */
 body.cpuMode #zones{display:contents}
 body.cpuMode #topBar{order:0}
 body.cpuMode #others{order:1}
-body.cpuMode #center{order:2;flex:1;justify-content:flex-end}
+body.cpuMode #center{order:2;flex:1;justify-content:center;padding-top:3vh}
 body.cpuMode #myZone{order:3;width:100%}
 @media (min-height:760px){.pile .card{height:min(44vw,196px)}#fieldWrap{min-height:min(44vw,196px)}.zone.me .handRow .card{width:64px;height:92px;font-size:42px}}
-@media (max-height:720px){#center{gap:4px}#modeBanner{font-size:15px}.turnCue{font-size:17px;min-height:46px}.turnCue .cueNum{font-size:32px}.pile .card{width:min(26vw,110px);height:min(37vw,156px);font-size:min(15vw,66px)}#fieldWrap{min-height:min(37vw,156px)}}
+@media (max-height:720px){#center{gap:6px}#modeBanner{font-size:22px}.turnCue{font-size:20px;min-height:48px}.turnCue .cueNum{font-size:36px}.pile .card{width:min(26vw,110px);height:min(37vw,156px);font-size:min(15vw,66px)}#fieldWrap{min-height:min(37vw,156px)}}
 @media (max-height:640px){.handRow .card{width:44px;height:60px;font-size:27px}.zone.me .handRow .card{width:50px;height:68px;font-size:31px}.pile .card{width:min(23vw,92px);height:min(33vw,128px);font-size:54px}#fieldWrap{min-height:min(33vw,128px)}}
 </style>
 </head>
@@ -210,7 +210,7 @@ body.cpuMode #myZone{order:3;width:100%}
 <!-- ゲーム -->
 <div class="screen" id="gameScr">
   <div id="topBar">
-    <button id="quitBtn">やめる</button>
+    <button id="quitBtn" aria-label="やめる">✕</button>
     <div id="scoreBoard"></div>
     <div class="soundRow">
       <button class="sndBtn" id="bgmBtn" aria-label="BGM">♪</button>
@@ -219,7 +219,7 @@ body.cpuMode #myZone{order:3;width:100%}
   </div>
   <div id="center">
     <div id="orderCue" aria-live="polite"></div>
-    <div id="modeBanner">勝てる手を出そう！</div>
+    <div id="modeBanner">🔥 勝ち！</div>
     <div id="fieldStage"><div id="fieldWrap"></div></div>
   </div>
   <div id="zones">
@@ -538,23 +538,23 @@ function cueInfo(p){
   if(cfg.style!=='turn'||!G||!G.st||G.over||G.st.winner>=0)return null;
   if(G.cpuFlags[p])return null;
   const mine=cfg.mode==='cpu'?'あなた':G.names[p];
-  if(G.ngPlayer===p)return {label:'🙅 出せなかった…',num:'',cls:'active'};
+  if(G.ngPlayer===p)return {label:'🙅',num:'',cls:'active'};
   if(G.turnActive&&G.turn===p){
     const sec=Math.max(1,Math.min(3,Math.ceil((G.turnDeadline-Date.now())/1000)));
-    return {label:mine+'の番！',num:String(sec),cls:'active'+(sec===1?' urgent':'')};
+    return {label:mine+'！',num:String(sec),cls:'active'+(sec===1?' urgent':'')};
   }
   if(G.turnActive&&(G.turn+1)%cfg.num===p){
     // 前の人の番の進み具合で 5 → 4（CPUは出す予定時刻に合わせる）
     const end=G.cpuMoveAt>G.turnStartAt?G.cpuMoveAt:G.turnStartAt+TURN_MS;
     const prog=(Date.now()-G.turnStartAt)/Math.max(1,end-G.turnStartAt);
-    return {label:'つぎは '+mine,num:prog<.5?'5':'4',cls:'warn'};
+    return {label:'つぎ '+mine,num:prog<.5?'5':'4',cls:'warn'};
   }
   if(!G.turnActive&&G.turn===p){
     // カウントダウン・ぎゃくてんの間など、まもなく自分の番
-    return {label:'つぎは '+mine,num:'4',cls:'warn'};
+    return {label:'つぎ '+mine,num:'4',cls:'warn'};
   }
   if(!G.turnActive&&(G.turn+1)%cfg.num===p){
-    return {label:'つぎは '+mine,num:G.ngPlayer>=0?'4':'5',cls:'warn'};
+    return {label:'つぎ '+mine,num:G.ngPlayer>=0?'4':'5',cls:'warn'};
   }
   return null;
 }
@@ -564,13 +564,13 @@ function cueEl(p){
   d.innerHTML='<span class="cueLabel"></span><span class="cueNum"></span>';
   return d;
 }
-/* 順番のアナウンスは、ぎゃくてん中の文字の上（場のすぐ上の並び） */
+/* 順番のアナウンスは短く（▶ CPU2　つぎ あなた） */
 function orderText(){
   if(cfg.style!=='turn'||!G||!G.st)return '';
   const cur=G.names[G.turn],next=G.names[(G.turn+1)%cfg.num];
-  if(G.ngPlayer>=0)return G.cpuFlags[G.ngPlayer]?G.names[G.ngPlayer]+' は1枚引いたよ':'🙅 出せなかった…';
-  if(G.turnActive)return cur+' の番…　つぎは '+next+'！';
-  return 'つぎは '+cur+'！';
+  if(G.ngPlayer>=0)return G.cpuFlags[G.ngPlayer]?G.names[G.ngPlayer]+' ＋1枚':'';
+  if(G.turnActive)return '▶ '+cur+'　つぎ '+next;
+  return 'つぎ '+cur;
 }
 /* 出したカードが、出した人の場所から場の山へスッと飛んで置かれる */
 function flyCard(card,fromRect,pileIdx){
@@ -622,9 +622,7 @@ function render(){
   document.body.classList.toggle('cpuMode',cfg.mode==='cpu');
   $('orderCue').textContent=orderText();
   $('orderCue').style.display=cfg.style==='turn'?'':'none';
-  $('modeBanner').innerHTML=st.reversed
-    ? '<span class="ph">❄ ぎゃくてん中！</span><span class="ph">負ける手を出そう！</span>'
-    : '<span class="ph">🔥 勝てる手を</span><span class="ph">出そう！</span>';
+  $('modeBanner').textContent=st.reversed?'❄ 負け！':'🔥 勝ち！';
   const fw=$('fieldWrap');fw.innerHTML='';
   st.piles.forEach((pile,i)=>{
     const wrap=document.createElement('div');wrap.className='pile';wrap.dataset.pile=i;
@@ -636,7 +634,7 @@ function render(){
   });
   // スコア
   $('scoreBoard').innerHTML=G.names.map((n,i)=>
-    `<span class="scoreChip" style="color:${P_COLORS[i]}">${n} <span class="star">${'★'.repeat(G.wins[i])}${'☆'.repeat(Math.max(0,2-G.wins[i]))}</span></span>`).join('');
+    `<span class="scoreChip" style="color:${P_COLORS[i]}">${n}${G.wins[i]?' <span class="star">'+'★'.repeat(G.wins[i])+'</span>':''}</span>`).join('');
   // ゾーン（CPUは場所を示す名前だけ。残り枚数や裏札は出さない）
   const others=$('others');others.innerHTML='';
   const my=$('myZone');my.innerHTML='';
