@@ -57,11 +57,11 @@ h2{font-size:26px;margin:8px 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 /* ===== ゲーム ===== */
 #gameScr{padding:calc(env(safe-area-inset-top) + 14px) 8px calc(env(safe-area-inset-bottom) + 6px);gap:6px}
 #topBar .soundRow{position:static;margin-left:auto}
-#topBar .sndBtn{padding:4px 9px;font-size:12px}
-#topBar{display:flex;align-items:center;gap:8px;width:100%}
+#topBar .sndBtn{padding:3px 7px;font-size:11px}
+#topBar{display:flex;align-items:center;gap:4px;width:100%}
 #quitBtn{border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;flex:none}
-#scoreBoard{display:flex;gap:4px;justify-content:flex-start;flex-wrap:nowrap;min-width:0}
-.scoreChip{background:rgba(0,0,0,.4);border-radius:999px;padding:4px 8px;font-size:12px;font-weight:800;white-space:nowrap}
+#scoreBoard{display:flex;gap:3px;justify-content:flex-start;flex-wrap:nowrap;min-width:0;flex:1;overflow:hidden}
+.scoreChip{background:rgba(0,0,0,.4);border-radius:999px;padding:3px 6px;font-size:11px;font-weight:800;white-space:nowrap}
 .scoreChip .star{color:#ffd54f}
 #center{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:100%}
 #modeBanner{font-size:17px;font-weight:900;padding:3px 18px;border-radius:999px;background:rgba(191,54,12,.72);border:2px solid #ffcc80;box-shadow:0 0 14px rgba(255,138,0,.55);text-align:center;line-height:1.35}
@@ -87,7 +87,8 @@ body.reversed #modeBanner{background:rgba(2,71,140,.78);border-color:#b3e5fc;box
 .handRow .card{width:52px;height:72px;font-size:32px;cursor:pointer;transition:transform .12s,filter .12s}
 .zone.me .handRow .card{width:56px;height:78px;font-size:36px}
 .handRow .card:active{transform:scale(.93)}
-#others{display:flex;gap:8px;width:100%}
+#others{display:flex;gap:8px;width:100%;flex-wrap:wrap}
+#others #turnCue{flex-basis:100%}
 #cpuStrip{display:flex;gap:8px;justify-content:center;width:100%;min-height:30px;align-items:center}
 .cpuChip{background:rgba(0,0,0,.38);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 16px;font-size:14px;font-weight:900;transition:transform .15s,box-shadow .15s}
 .cpuChip.active{border-color:#fff;box-shadow:0 0 14px rgba(255,255,255,.75);transform:scale(1.08)}
@@ -106,26 +107,10 @@ body.reversed #modeBanner{background:rgba(2,71,140,.78);border-color:#b3e5fc;box
 .confetti{position:fixed;top:-16px;z-index:30;pointer-events:none;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 /* ===== ターン制 ===== */
-#turnInfo{font-size:16px;font-weight:900;min-height:24px;line-height:24px;text-shadow:0 2px 0 rgba(0,0,0,.4);position:relative;z-index:2;text-align:center}
-body.turnMode #turnInfo{background:rgba(255,255,255,.92);color:#bf360c;border-radius:999px;padding:1px 18px;text-shadow:none;box-shadow:0 3px 10px rgba(0,0,0,.3)}
-body.turnMode.reversed #turnInfo{color:#01579b}
-body.turnMode @keyframes nextPulse{from{box-shadow:0 0 0 rgba(255,213,79,0)}to{box-shadow:0 0 14px rgba(255,213,79,.95)}}
-/* A: 場を囲む円形リング＋数字 */
-#fieldStage{position:relative;display:flex;align-items:center;justify-content:center}
-#fieldWrap{position:relative;z-index:1}
-#ringSvg{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,400px);height:calc(min(35vw,150px) + 26px);z-index:0;pointer-events:none;overflow:visible}
-#ringSvg.on{display:block}
-#ringTrack{fill:none;stroke:rgba(255,255,255,.28);stroke-width:7;vector-effect:non-scaling-stroke}
-#ringProg{fill:none;stroke:#69f0ae;stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 5px rgba(255,255,255,.65))}
-#ringNum{display:none;position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:3;width:36px;height:36px;border-radius:50%;background:#fff;color:#e65100;font-size:23px;font-weight:900;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none}
-#ringNum.on{display:flex}
-body.turnMode /* B: 画面のふちの光＋上のバー（金と白なので寒色背景でも混ざらない） */
-@keyframes edgePulse{from{opacity:.72}to{opacity:1}}
-#turnTopBar{display:none;position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 3px);height:11px;border-radius:999px;background:rgba(0,0,0,.5);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);z-index:16;pointer-events:none;overflow:hidden}
-#turnTopBar.on{display:block}
-#turnTopFill{height:100%;border-radius:999px;background:#69f0ae;transition:width .06s linear}
 .zone.turn{border-color:#fff;box-shadow:0 0 0 3px #ffd54f,0 0 26px rgba(255,193,7,.95);animation:zoneGlow .55s ease-in-out infinite alternate}
 @keyframes zoneGlow{from{box-shadow:0 0 0 3px #ffd54f,0 0 14px rgba(255,193,7,.7)}to{box-shadow:0 0 0 4px #fff,0 0 30px rgba(255,193,7,1)}}
+#fieldStage{position:relative;display:flex;align-items:center;justify-content:center;margin-top:14px}
+#fieldWrap{position:relative;z-index:1}
 /* C: 番の手札は浮き上がって光り、番でない手札は沈んで暗い */
 .zone.turn .handRow .card{animation:cardFloat .5s ease-in-out infinite alternate;box-shadow:0 14px 22px rgba(0,0,0,.5),0 0 16px rgba(255,213,79,.95),inset 0 0 0 3px #fff}
 @keyframes cardFloat{from{transform:translateY(-3px)}to{transform:translateY(-11px)}}
@@ -136,14 +121,23 @@ body.turnMode /* B: 画面のふちの光＋上のバー（金と白なので寒
 .dragClone{position:fixed;z-index:40;pointer-events:none;margin:0;transform:translate(-50%,-58%) scale(1.12) rotate(-4deg);box-shadow:0 16px 34px rgba(0,0,0,.55)}
 .card.dragSrc{opacity:.35}
 .pile.dropTarget .card{outline:4px solid #fff;outline-offset:3px;filter:brightness(1.18)}
+/* 出番と残り3秒は手札のすぐ上だけに出す */
+#turnCue{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;margin:0 auto 6px;padding:4px 20px;border-radius:999px;font-size:19px;font-weight:900;line-height:1.3;text-align:center;background:rgba(0,0,0,.38);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4);width:fit-content;max-width:96vw}
+#turnCue .dots{letter-spacing:3px;font-size:17px}
+#turnCue.active{background:#fff;color:#bf360c;text-shadow:none;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:cuePop .45s ease-in-out infinite alternate}
+body.reversed #turnCue.active{color:#01579b}
+#turnCue.active .dots{color:#2e7d32}
+#turnCue.active.urgent .dots{color:#d32f2f}
+#turnCue.next{border:3px dashed #ffd54f;color:#fff8e1}
+@keyframes cuePop{from{transform:scale(1)}to{transform:scale(1.045)}}
 /* CPU対戦: 上にコンピュータの場所、真ん中に場、下に自分の手札 */
 body.cpuMode #zones{display:contents}
 body.cpuMode #topBar{order:0}
 body.cpuMode #others{order:1}
-body.cpuMode #center{order:2}
-body.cpuMode #myZone{order:3;width:100%;margin-top:auto}
-body.turnMode .zone body.turnMode .zone.turn.humanZone @media (max-height:700px){#center{gap:4px}#modeBanner{font-size:15px}#turnInfo{font-size:14px;min-height:21px;line-height:21px}}
-@media (max-height:640px){.handRow .card{width:44px;height:60px;font-size:27px}.zone.me .handRow .card{width:50px;height:68px;font-size:31px}.pile .card{width:min(23vw,88px);height:min(32vw,120px);font-size:52px}#fieldWrap{min-height:min(32vw,120px)}#ringSvg{height:calc(min(32vw,120px) + 22px)}}
+body.cpuMode #center{order:2;flex:1;justify-content:center}
+body.cpuMode #myZone{order:3;width:100%}
+@media (max-height:700px){#center{gap:4px}#modeBanner{font-size:15px}#turnCue{font-size:16px;min-height:32px}}
+@media (max-height:640px){.handRow .card{width:44px;height:60px;font-size:27px}.zone.me .handRow .card{width:50px;height:68px;font-size:31px}.pile .card{width:min(23vw,88px);height:min(32vw,120px);font-size:52px}#fieldWrap{min-height:min(32vw,120px)}}
 </style>
 </head>
 <body>
@@ -206,7 +200,7 @@ body.turnMode .zone body.turnMode .zone.turn.humanZone @media (max-height:700px)
     <span class="ph">だれも出せなくなったら</span><span class="ph">場を流して</span><span class="ph">「せーの」で再開。</span><br>
     <span class="ph">出せないカードを押すと</span><span class="ph">0.5秒フリーズ！</span><br>
     <span class="ph">手札を先に</span><span class="ph">出し切った人の勝ち。</span><span class="ph">3本勝負だよ。</span><br>
-    <span class="ph"><b>ターン制</b>は</span><span class="ph">順番に1枚ずつ。</span><span class="ph">「つぎは あなた！」と</span><span class="ph">予告が出るよ。</span><span class="ph">自分の番が来たら</span><span class="ph">自分の枠が光って</span><span class="ph">手札が浮き上がるから、</span><span class="ph"><b>3秒</b>以内に</span><span class="ph">カードをドラッグして</span><span class="ph">出したい山へ運ぼう。</span><span class="ph">場のまわりのリングと</span><span class="ph">数字が残り時間だよ。</span><span class="ph">出せなければ</span><span class="ph">🙅で山札から1枚引くよ。</span>
+    <span class="ph"><b>ターン制</b>は</span><span class="ph">順番に1枚ずつ。</span><span class="ph">「つぎは あなた！」と</span><span class="ph">予告が出るよ。</span><span class="ph">自分の番が来たら</span><span class="ph">自分の枠が光って</span><span class="ph">手札が浮き上がるから、</span><span class="ph"><b>3秒</b>以内に</span><span class="ph">カードをドラッグして</span><span class="ph">出したい山へ運ぼう。</span><span class="ph">手札のすぐ上に</span><span class="ph">「あなたの番！●●●」と出て、</span><span class="ph">●が1秒ごとに減るよ。</span><span class="ph">出せなければ</span><span class="ph">🙅で山札から1枚引くよ。</span>
   </div>
 </div>
 
@@ -222,15 +216,7 @@ body.turnMode .zone body.turnMode .zone.turn.humanZone @media (max-height:700px)
   </div>
   <div id="center">
     <div id="modeBanner">勝てる手を出そう！</div>
-    <div id="turnInfo" aria-live="polite"></div>
-    <div id="fieldStage">
-      <svg id="ringSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <rect id="ringTrack" x="3" y="3" width="94" height="94" rx="16"></rect>
-        <rect id="ringProg" x="3" y="3" width="94" height="94" rx="16" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"></rect>
-      </svg>
-      <div id="fieldWrap"></div>
-      <div id="ringNum">3</div>
-    </div>
+    <div id="fieldStage"><div id="fieldWrap"></div></div>
     <div id="flipHint" aria-live="polite"></div>
   </div>
   <div id="zones">
@@ -249,7 +235,6 @@ body.turnMode .zone body.turnMode .zone.turn.humanZone @media (max-height:700px)
   </div>
 </div>
 
-<div id="turnTopBar" aria-hidden="true"><div id="turnTopFill"></div></div>
 <div id="bigText"><span></span></div>
 
 <script>
@@ -544,16 +529,35 @@ function cardEl(card,count){
   d.innerHTML='<span class="hand">'+HANDS[card.h]+'</span>'+(count>1?'<span class="cnt">'+count+'</span>':'');
   return d;
 }
-function turnInfoText(){
-  if(cfg.style!=='turn'||!G||!G.st)return '';
+/* 出番の案内は手札のすぐ上の #turnCue だけに出す */
+function cueState(){
+  // {text, cls, dots} dots=true のとき残り秒の●●●を付ける
+  const me=cfg.mode==='cpu'?0:-1;
   const cur=G.names[G.turn],next=G.names[(G.turn+1)%cfg.num];
-  if(G.ngPlayer>=0)return G.cpuFlags[G.ngPlayer]?G.names[G.ngPlayer]+' は1枚引いたよ':'🙅 '+G.names[G.ngPlayer]+' は出せなかった…';
+  if(G.ngPlayer>=0){
+    if(G.cpuFlags[G.ngPlayer])return {text:G.names[G.ngPlayer]+' は1枚引いたよ',cls:'',dots:false};
+    return {text:'🙅 出せなかった…',cls:'',dots:false};
+  }
   if(G.turnActive){
-    if(!G.cpuFlags[G.turn])return cfg.mode==='cpu'?'あなたの番！ いま出せるよ':'▶ '+cur+' の番！ いま出せるよ';
-    return cur+' の番… つぎは '+next+'！';
+    if(!G.cpuFlags[G.turn])return {text:cfg.mode==='cpu'?'あなたの番！':'▶ '+cur+' の番！',cls:'active',dots:true};
+    if((G.turn+1)%cfg.num===me)return {text:'つぎは あなた！ 考えておいてね',cls:'next',dots:false};
+    return {text:cur+' の番…',cls:'',dots:false};
   }
   // カウントダウン中・ぎゃくてんの間など、番が始まる前の予告
-  return 'つぎは '+cur+'！ 考えておいてね';
+  if(G.turn===me)return {text:'つぎは あなた！ 考えておいてね',cls:'next',dots:false};
+  return {text:'つぎは '+cur+'！',cls:'',dots:false};
+}
+function dotsText(){
+  const remain=Math.max(0,G.turnDeadline-Date.now());
+  const sec=Math.max(1,Math.min(3,Math.ceil(remain/1000)));
+  return '●'.repeat(sec)+'○'.repeat(3-sec);
+}
+function cueEl(){
+  const c=cueState();
+  const d=document.createElement('div');
+  d.id='turnCue';d.className=c.cls;d.setAttribute('aria-live','polite');
+  d.innerHTML='<span>'+c.text+'</span>'+(c.dots?'<span class="dots" id="turnDots">'+dotsText()+'</span>':'');
+  return d;
 }
 /* 出したカードが、出した人の場所から場の山へスッと飛んで置かれる */
 function flyCard(card,fromRect,pileIdx){
@@ -587,28 +591,14 @@ function sourceRect(p,el){
   const chip=$('cpuChip'+p);
   return chip?chip.getBoundingClientRect():null;
 }
-/* リング・数字・上のバーを残り時間で更新（光るのは自分の手札の枠だけ） */
-function remainColor(remain){return remain>2000?'#69f0ae':remain>1000?'#ffd54f':'#ff5252';}
+/* 手札すぐ上の●●●だけを残り時間で更新 */
 function updateTurnFx(){
-  const ring=$('ringSvg'),num=$('ringNum'),bar=$('turnTopBar');
-  if(!ring)return;
+  const dots=$('turnDots'),cue=$('turnCue');
+  if(!dots||!cue)return;
   const active=!!(cfg.style==='turn'&&G&&G.st&&G.turnActive&&!busy&&!G.over&&G.st.winner<0&&!G.cpuFlags[G.turn]);
-  ring.classList.toggle('on',active);
-  num.classList.toggle('on',active);
-  bar.classList.toggle('on',active);
   if(!active)return;
-  const remain=Math.max(0,G.turnDeadline-Date.now());
-  const frac=Math.max(0,Math.min(1,remain/TURN_MS));
-  const col=remainColor(remain);
-  const prog=$('ringProg');
-  prog.style.strokeDashoffset=String(100*(1-frac));
-  prog.style.stroke=col;
-  const sec=Math.max(1,Math.min(3,Math.ceil(remain/1000)));
-  num.textContent=sec;
-  num.style.color=remain>1000?'#e65100':'#d32f2f';
-  const fill=$('turnTopFill');
-  fill.style.width=(frac*100)+'%';
-  fill.style.background=col;
+  dots.textContent=dotsText();
+  cue.classList.toggle('urgent',G.turnDeadline-Date.now()<=1000);
 }
 function render(){
   const st=G.st;
@@ -627,7 +617,6 @@ function render(){
     wrap.appendChild(el);
     fw.appendChild(wrap);
   });
-  $('turnInfo').textContent=turnInfoText();
   // そろいそうな時だけ一言（普段は出さない）
   const info=topsInfo(pileTops(st));
   $('flipHint').textContent=
@@ -652,12 +641,14 @@ function render(){
       strip.appendChild(chip);
     }
     others.appendChild(strip);
+    if(cfg.style==='turn')my.appendChild(cueEl());
     my.appendChild(zoneEl(0));
   }else{
     for(let p=0;p<cfg.num;p++){
       const zone=zoneEl(p);
-      if(p===cfg.num-1)my.appendChild(zone);
-      else others.appendChild(zone);
+      const host=p===cfg.num-1?my:others;
+      if(cfg.style==='turn'&&p===G.turn)host.appendChild(cueEl());
+      host.appendChild(zone);
     }
   }
 }
