@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>じゃんけんスピード</title>
+<meta name="theme-color" content="#1b1040">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231b1040'/%3E%3Crect x='12' y='22' width='34' height='52' rx='7' fill='%23e53935' transform='rotate(-10 29 48)'/%3E%3Crect x='36' y='16' width='34' height='52' rx='7' fill='%23fdd835'/%3E%3Crect x='58' y='22' width='34' height='52' rx='7' fill='%232e7d32' transform='rotate(10 75 48)'/%3E%3Ctext x='53' y='56' font-size='30' text-anchor='middle'%3E%E2%9C%8A%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href='data:application/manifest+json,{"name":"じゃんけんスピード","short_name":"じゃんけんスピード","display":"standalone","background_color":"%231b1040","theme_color":"%231b1040","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}'>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;color:#fff}
+body{background:#1b1040}
+#bg{position:fixed;inset:0;background:radial-gradient(circle at 50% 38%,#4a2a9e 0%,#241257 55%,#12082e 100%);transition:filter .45s}
+body.reversed #bg{filter:hue-rotate(160deg) saturate(1.5)}
+#bg::after{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(255,255,255,.045) 0 6deg,transparent 6deg 12deg)}
+.ph{display:inline-block}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;z-index:2;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
+.screen.on{display:flex}
+/* ===== スタート ===== */
+#startScr{justify-content:center;text-align:center;cursor:pointer}
+.logoCards{display:flex;gap:6px;margin-bottom:8px}
+.logoCards .card{width:64px;height:92px;font-size:40px;animation:bob 1.6s ease-in-out infinite}
+.logoCards .card:nth-child(2){animation-delay:.15s}.logoCards .card:nth-child(3){animation-delay:.3s}.logoCards .card:nth-child(4){animation-delay:.45s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-12px) rotate(var(--r,0deg))}}
+h1.logo{font-size:clamp(34px,10vw,54px);margin:4px 0;font-weight:900;letter-spacing:.02em;text-shadow:0 4px 0 #ff4081,0 8px 22px rgba(0,0,0,.6)}
+.tagline{font-size:15px;opacity:.92;line-height:1.7;margin-bottom:18px}
+.tapStart{font-size:22px;font-weight:800;background:#ff4081;padding:14px 42px;border-radius:999px;box-shadow:0 6px 0 #ad1457,0 12px 26px rgba(0,0,0,.45);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+#playCount{margin-top:16px;font-size:14px;opacity:.85;min-height:1.2em}
+footer{margin-top:14px;font-size:12.5px;line-height:1.9;opacity:.9}
+footer a{color:#ffd54f}
+footer button{margin-left:6px;border:none;border-radius:8px;padding:2px 10px;font-weight:700;cursor:pointer}
+/* ===== メニュー ===== */
+#menuScr{overflow-y:auto}
+h2{font-size:26px;margin:8px 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.secT{font-size:15px;font-weight:800;margin:16px 0 8px;color:#ffd54f}
+.btnRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.selBtn{border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:17px;font-weight:800;padding:12px 20px;border-radius:16px;cursor:pointer;font-family:inherit}
+.selBtn.on{background:#ff4081;border-color:#fff;box-shadow:0 4px 0 #ad1457}
+#startBtn{margin-top:24px;font-size:24px;font-weight:900;background:linear-gradient(180deg,#ffd54f,#ff9800);color:#4e2600;border:none;padding:16px 64px;border-radius:999px;box-shadow:0 7px 0 #e65100,0 14px 30px rgba(0,0,0,.5);cursor:pointer;font-family:inherit}
+#startBtn:active{transform:translateY(4px);box-shadow:0 3px 0 #e65100}
+.rules{max-width:520px;background:rgba(0,0,0,.32);border-radius:16px;padding:12px 16px;margin-top:20px;font-size:14px;line-height:1.85}
+.soundRow{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;display:flex;gap:8px;z-index:5}
+.sndBtn{border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.sndBtn.off{opacity:.45;text-decoration:line-through}
+/* ===== カード ===== */
+.card{position:relative;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,255,255,.85);flex:none}
+.card .hand{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));line-height:1}
+.card.c0{background:linear-gradient(160deg,#ef5350,#b71c1c)}
+.card.c1{background:linear-gradient(160deg,#42a5f5,#0d47a1)}
+.card.c2{background:linear-gradient(160deg,#66bb6a,#1b5e20)}
+.card.c3{background:linear-gradient(160deg,#ffee58,#f9a825)}
+.card .cnt{position:absolute;top:-7px;right:-7px;background:#fff;color:#222;font-size:13px;font-weight:900;min-width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4);padding:0 5px}
+/* ===== ゲーム ===== */
+#gameScr{padding:calc(env(safe-area-inset-top) + 6px) 8px calc(env(safe-area-inset-bottom) + 6px)}
+#topBar{display:flex;align-items:center;gap:8px;width:100%}
+#quitBtn{border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;font-family:inherit}
+#scoreBoard{flex:1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.scoreChip{background:rgba(0,0,0,.4);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:800}
+.scoreChip .star{color:#ffd54f}
+#center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0;width:100%}
+#modeBanner{font-size:clamp(17px,5vw,23px);font-weight:900;padding:7px 22px;border-radius:999px;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.5);text-align:center}
+body.reversed #modeBanner{background:#ff4081;border-color:#fff;box-shadow:0 0 26px #ff4081}
+#fieldWrap{position:relative}
+#fieldCard{width:min(38vw,150px);height:min(53vw,210px);font-size:min(22vw,92px)}
+#fieldCard.pop{animation:pop .28s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(1.55) rotate(-7deg)}100%{transform:scale(1) rotate(0)}}
+#streak{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:800;min-height:24px}
+.pip{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.65);background:transparent}
+.pip.fill{box-shadow:0 0 12px currentColor}
+#zones{width:100%;display:flex;flex-direction:column;gap:8px}
+.zone{background:rgba(0,0,0,.3);border:3px solid rgba(255,255,255,.22);border-radius:18px;padding:7px 10px 9px;position:relative;transition:border-color .2s}
+.zone.me{border-color:#ffd54f;background:rgba(0,0,0,.42)}
+.zone.frozen{border-color:#4fc3f7}
+.zone.frozen::after{content:"❄ フリーズ！";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#b3e5fc;background:rgba(2,60,110,.45);border-radius:15px;z-index:3}
+.zoneHead{display:flex;justify-content:space-between;font-size:14px;font-weight:800;margin-bottom:6px}
+.zoneHead .rest{color:#ffd54f}
+.handRow{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;min-height:64px;align-items:center}
+.handRow .card{width:52px;height:72px;font-size:32px;cursor:pointer;transition:transform .12s,filter .12s}
+.zone.me .handRow .card{width:60px;height:84px;font-size:38px}
+.handRow .card.playable{box-shadow:0 0 0 3px #fff,0 0 18px 4px rgba(255,213,79,.95);transform:translateY(-6px)}
+.handRow .card.unplayable{filter:brightness(.55) saturate(.6)}
+.handRow .card:active{transform:scale(.93)}
+.cpuBacks{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:40px;align-items:center}
+.cpuBacks .back{width:26px;height:38px;border-radius:6px;background:repeating-linear-gradient(45deg,#5e35b1 0 6px,#4527a0 6px 12px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 2px 5px rgba(0,0,0,.4)}
+#others{display:flex;gap:8px;width:100%}
+#others .zone{flex:1;min-width:0}
+#others .handRow .card{width:42px;height:58px;font-size:26px}
+/* ===== オーバーレイ演出 ===== */
+#bigText{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;pointer-events:none;text-align:center}
+#bigText span{font-size:clamp(52px,16vw,110px);font-weight:900;color:#fff;text-shadow:0 5px 0 #ff4081,0 10px 0 rgba(0,0,0,.35),0 16px 44px rgba(0,0,0,.7);animation:bigIn .55s cubic-bezier(.2,1.7,.4,1)}
+@keyframes bigIn{0%{transform:scale(.2) rotate(-9deg);opacity:0}100%{transform:scale(1) rotate(-3deg);opacity:1}}
+#roundScr{justify-content:center;text-align:center;background:rgba(10,4,36,.55);z-index:10}
+#roundTitle{font-size:clamp(34px,10vw,56px);font-weight:900;text-shadow:0 4px 0 #ff4081,0 10px 30px rgba(0,0,0,.7);margin:0 0 10px}
+#roundSub{font-size:18px;line-height:1.8;margin-bottom:22px}
+.bigBtn{font-size:22px;font-weight:900;background:linear-gradient(180deg,#ffd54f,#ff9800);color:#4e2600;border:none;padding:15px 52px;border-radius:999px;box-shadow:0 7px 0 #e65100;cursor:pointer;font-family:inherit;margin:6px}
+.subBtn{font-size:17px;font-weight:800;background:rgba(255,255,255,.15);color:#fff;border:3px solid rgba(255,255,255,.5);padding:12px 34px;border-radius:999px;cursor:pointer;font-family:inherit;margin:6px}
+.confetti{position:fixed;top:-16px;z-index:30;pointer-events:none;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (max-height:640px){.handRow .card{width:44px;height:60px;font-size:27px}.zone.me .handRow .card{width:50px;height:68px;font-size:31px}#fieldCard{width:104px;height:146px;font-size:62px}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<div class="soundRow">
+  <button class="sndBtn" id="bgmBtn">♪ BGM</button>
+  <button class="sndBtn" id="seBtn">🔊 SE</button>
+</div>
+
+<!-- スタート -->
+<div class="screen on" id="startScr">
+  <div class="logoCards">
+    <div class="card c0" style="--r:-8deg"><span class="hand">✊</span></div>
+    <div class="card c1" style="--r:4deg"><span class="hand">✌️</span></div>
+    <div class="card c3" style="--r:-3deg"><span class="hand">✋</span></div>
+    <div class="card c2" style="--r:8deg"><span class="hand">✊</span></div>
+  </div>
+  <h1 class="logo"><span class="ph">じゃんけん</span><span class="ph">スピード</span></h1>
+  <div class="tagline"><span class="ph">色と手を見て、</span><span class="ph">とにかく早く出せ！</span><br><span class="ph">同じ色が3枚そろうと、</span><span class="ph">勝ち負けがぎゃくてん！</span></div>
+  <div class="tapStart">タップして入る</div>
+  <div id="playCount" aria-live="polite"></div>
+  <footer>
+    <span class="ph">制作：ryuichi umeda</span>　
+    <a href="mailto:november11@muse.ai?subject=%E3%81%98%E3%82%83%E3%82%93%E3%81%91%E3%82%93%E3%82%B9%E3%83%94%E3%83%BC%E3%83%89" id="mailLink">✉️ お問い合わせ</a><br>
+    <span class="ph"><a href="https://muse.ai" target="_blank" rel="noopener">Museを始める</a></span>　
+    <span class="ph">招待コード <code>QAKRNR</code><button type="button" id="copyCodeBtn">コピー</button></span><br>
+    <span class="ph">設定 &gt; Redeem token で、</span><span class="ph">48時間以内に入力</span>
+  </footer>
+</div>
+
+<!-- メニュー -->
+<div class="screen" id="menuScr">
+  <h2><span class="ph">あそびかたを</span><span class="ph">えらんでね</span></h2>
+  <div class="secT">対戦モード</div>
+  <div class="btnRow" id="modeRow">
+    <button class="selBtn on" data-v="cpu">🤖 CPU対戦</button>
+    <button class="selBtn" data-v="local">👨‍👩‍👧 みんなで対戦</button>
+  </div>
+  <div class="secT">人数</div>
+  <div class="btnRow" id="numRow">
+    <button class="selBtn on" data-v="2">2人</button>
+    <button class="selBtn" data-v="3">3人</button>
+    <button class="selBtn" data-v="4">4人</button>
+  </div>
+  <div id="cpuSec">
+    <div class="secT">CPUの強さ</div>
+    <div class="btnRow" id="lvRow">
+      <button class="selBtn" data-v="0">かんたん</button>
+      <button class="selBtn on" data-v="1">ふつう</button>
+      <button class="selBtn" data-v="2">むつかしい</button>
+    </div>
+  </div>
+  <button id="startBtn">スタート！</button>
+  <div class="rules">
+    <span class="ph">場のカードに</span><span class="ph"><b>勝てる手</b>は</span><span class="ph">何色でもOK。</span><br>
+    <span class="ph"><b>あいこ</b>は</span><span class="ph">同じ色のときだけ</span><span class="ph">出せるよ。</span><br>
+    <span class="ph">同じ色が<b>3枚</b>そろうと</span><span class="ph"><b>ぎゃくてん！</b></span><span class="ph">今度は負ける手が</span><span class="ph">何色でもOKに。</span><br>
+    <span class="ph">だれも出せなくなったら</span><span class="ph">場を流して</span><span class="ph">「せーの」で再開。</span><br>
+    <span class="ph">出せないカードを押すと</span><span class="ph">0.5秒フリーズ！</span><br>
+    <span class="ph">手札を先に</span><span class="ph">出し切った人の勝ち。</span><span class="ph">3本勝負だよ。</span>
+  </div>
+</div>
+
+<!-- ゲーム -->
+<div class="screen" id="gameScr">
+  <div id="topBar">
+    <button id="quitBtn">やめる</button>
+    <div id="scoreBoard"></div>
+  </div>
+  <div id="center">
+    <div id="modeBanner">勝てる手を出そう！</div>
+    <div id="fieldWrap"><div class="card c0" id="fieldCard"><span class="hand">✊</span></div></div>
+    <div id="streak"></div>
+  </div>
+  <div id="zones">
+    <div id="others"></div>
+    <div id="myZone"></div>
+  </div>
+</div>
+
+<!-- ラウンド結果 -->
+<div class="screen" id="roundScr">
+  <p id="roundTitle">勝ち！</p>
+  <div id="roundSub"></div>
+  <div>
+    <button class="bigBtn" id="nextBtn">つぎへ</button><br>
+    <button class="subBtn" id="toMenuBtn">メニューへ</button>
+  </div>
+</div>
+
+<div id="bigText"><span></span></div>
+
+<script>
+'use strict';
+/* ===== 純粋ロジック（テスト対象） ===== */
+const HANDS=['✊','✌️','✋'];           // 0グー 1チョキ 2パー
+const COLOR_NAMES=['赤','青','緑','黄'];
+const COLOR_HEX=['#e53935','#1e88e5','#43a047','#fdd835'];
+// a が b に勝つか
+function beats(a,b){return (a===0&&b===1)||(a===1&&b===2)||(a===2&&b===0);}
+// カード {c,h} が場札 top に出せるか。reversed=反転モード
+function playable(card,top,reversed){
+  if(card.h===top.h) return card.c===top.c;          // あいこは同色だけ
+  return reversed ? beats(top.h,card.h) : beats(card.h,top.h);
+}
+function buildDeck(nPlayers){
+  const per = nPlayers===2 ? 3 : 4;                  // 2人36枚 / 3・4人48枚
+  const deck=[];
+  for(let c=0;c<4;c++)for(let h=0;h<3;h++)for(let i=0;i<per;i++)deck.push({c,h});
+  return deck;
+}
+function handSize(nPlayers){return nPlayers===2?15:nPlayers===3?12:10;}
+function shuffle(a,rng){rng=rng||Math.random;for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function sortHand(hand){hand.sort((a,b)=>a.c-b.c||a.h-b.h);return hand;}
+/* 状態機械: 場札・反転・ストリーク・詰み */
+function createRound(nPlayers,rng){
+  rng=rng||Math.random;
+  const deck=shuffle(buildDeck(nPlayers),rng);
+  const players=[];
+  for(let p=0;p<nPlayers;p++)players.push(sortHand(deck.splice(0,handSize(nPlayers))));
+  const st={n:nPlayers,players,deck,pile:[],reversed:false,streakColor:-1,streak:0,winner:-1,plays:0,flips:0,resets:0};
+  dealField(st);
+  return st;
+}
+function dealField(st){
+  if(st.deck.length===0){st.deck=shuffle(st.pile.splice(0));}   // 山が尽きたら場を混ぜ直す
+  const card=st.deck.pop();
+  st.pile=[card];st.reversed=false;st.streakColor=card.c;st.streak=1;
+  return card;
+}
+function topCard(st){return st.pile[st.pile.length-1];}
+function anyPlayable(st){
+  const top=topCard(st);
+  return st.players.some(hand=>hand.some(card=>playable(card,top,st.reversed)));
+}
+// p番が手札indexのカードを出す。戻り値: 'ok'|'flip'|'win'|'ng'
+function playCard(st,p,idx){
+  if(st.winner>=0)return 'ng';
+  const hand=st.players[p],card=hand[idx];
+  if(!card||!playable(card,topCard(st),st.reversed))return 'ng';
+  hand.splice(idx,1);
+  st.pile.push(card);st.plays++;
+  if(hand.length===0){st.winner=p;return 'win';}
+  if(card.c===st.streakColor)st.streak++;else{st.streakColor=card.c;st.streak=1;}
+  if(st.streak>=3){st.reversed=!st.reversed;st.flips++;st.streak=0;st.streakColor=-1;return 'flip';}
+  return 'ok';
+}
+// 詰みなら場を流して再開。戻り値: 流したか
+function flushIfStuck(st){
+  if(st.winner>=0||anyPlayable(st))return false;
+  const old=st.pile.splice(0);
+  dealField(st);
+  st.deck=shuffle(st.deck.concat(old));
+  st.resets++;
+  return true;
+}
+if(typeof module!=='undefined'&&module.exports){
+  module.exports={beats,playable,buildDeck,handSize,createRound,playCard,flushIfStuck,anyPlayable,topCard,sortHand};
+}
+</script>
+<script>
+'use strict';
+/* ===== UI ===== */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+             set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let cfg={mode:'cpu',num:2,lv:1};
+let G=null;            // {st, wins[], names[], cpuFlags[], frozenUntil[], timers[]}
+let busy=false;        // せーの演出中など入力不可
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
+
+/* ===== 音 ===== */
+let AC=null,master=null,bgmOn=store.get('js_bgm',true),seOn=store.get('js_se',true),bgmTimer=null,bgmStep=0;
+function initAudio(){
+  if(!AC){
+    try{
+      AC=new (window.AudioContext||window.webkitAudioContext)();
+      master=AC.createGain();master.gain.value=.6;master.connect(AC.destination);
+    }catch(e){return;}
+  }
+  if(AC.state!=='running')AC.resume().catch(()=>{});
+}
+function tone(f,t0,dur,type,vol,slideTo){
+  if(!AC||!seOn)return;
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;
+  o.type=type||'square';o.frequency.setValueAtTime(f,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.16,t+.012);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);
+}
+const SE={
+  tap(){tone(660,0,.09,'square',.12,990);},
+  play(){tone(520,0,.1,'square',.16,1040);tone(1560,.05,.12,'triangle',.14);},
+  cpu(){tone(392,0,.1,'square',.1,587);},
+  ng(){tone(180,0,.22,'sawtooth',.14,90);},
+  flip(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.22,'square',.16));tone(2093,.3,.3,'triangle',.12);},
+  count(){tone(440,0,.14,'square',.16);},
+  go(){tone(880,0,.35,'square',.2,1320);},
+  win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.3,'triangle',.2));},
+  lose(){[392,330,262,196].forEach((f,i)=>tone(f,i*.16,.3,'triangle',.16));}
+};
+const BASS=[131,131,196,131,147,147,220,147,165,165,247,165,175,175,262,196];
+const ARP=[523,659,784,659,587,740,880,740,659,784,988,784,698,880,1047,880];
+function bgmTick(){
+  if(!AC||!bgmOn)return;
+  const i=bgmStep%16;
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+  o.type='triangle';o.frequency.value=BASS[i];
+  g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+.25);
+  if(i%2===0)toneBgm(ARP[i]);
+  bgmStep++;
+}
+function toneBgm(f){
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+  o.type='square';o.frequency.value=f;
+  g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+.2);
+}
+function startBgm(){stopBgm();if(!bgmOn||!AC)return;bgmStep=0;bgmTick();bgmTimer=setInterval(bgmTick,215);}
+function stopBgm(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
+function refreshSndBtns(){
+  $('bgmBtn').classList.toggle('off',!bgmOn);
+  $('seBtn').classList.toggle('off',!seOn);
+}
+$('bgmBtn').addEventListener('click',e=>{e.stopPropagation();initAudio();bgmOn=!bgmOn;store.set('js_bgm',bgmOn);refreshSndBtns();if(bgmOn&&G&&!G.over)startBgm();else stopBgm();});
+$('seBtn').addEventListener('click',e=>{e.stopPropagation();initAudio();seOn=!seOn;store.set('js_se',seOn);refreshSndBtns();if(seOn)SE.tap();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBgm();else if(G&&!G.over&&bgmOn){initAudio();startBgm();}});
+refreshSndBtns();
+
+/* ===== 演出 ===== */
+let bigTimer=null;
+function bigText(txt,ms){
+  const el=$('bigText');el.querySelector('span').textContent=txt;
+  el.style.display='flex';
+  const sp=el.querySelector('span');sp.style.animation='none';void sp.offsetWidth;sp.style.animation='';
+  clearTimeout(bigTimer);bigTimer=setTimeout(()=>{el.style.display='none';},ms||900);
+}
+function confetti(){
+  const colors=['#e53935','#1e88e5','#43a047','#fdd835','#ff4081','#ab47bc'];
+  for(let i=0;i<90;i++){
+    const d=document.createElement('div');d.className='confetti';
+    const s=7+Math.random()*9;
+    d.style.cssText=`left:${Math.random()*100}vw;width:${s}px;height:${s*.6}px;background:${colors[i%6]};animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s`;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),4200);
+  }
+}
+
+/* ===== ゲーム進行 ===== */
+const CPU_DELAY=[[650,1100],[420,760],[240,460]];   // かんたん/ふつう/むつかしい 反応時間ms
+const P_COLORS=['#ffd54f','#4fc3f7','#aed581','#f48fb1'];
+function startMatch(){
+  const names=[],cpuFlags=[];
+  if(cfg.mode==='cpu'){
+    names.push('あなた');cpuFlags.push(false);
+    for(let i=1;i<cfg.num;i++){names.push('CPU'+(cfg.num>2?i:''));cpuFlags.push(true);}
+  }else{
+    for(let i=0;i<cfg.num;i++){names.push((i+1)+'P');cpuFlags.push(false);}
+  }
+  G={wins:new Array(cfg.num).fill(0),names,cpuFlags,over:false,timers:[],frozenUntil:new Array(cfg.num).fill(0),st:null};
+  show('gameScr');startBgm();
+  startRound();
+}
+function clearTimers(){if(G){G.timers.forEach(clearTimeout);G.timers=[];}}
+function later(fn,ms){const id=setTimeout(fn,ms);if(G)G.timers.push(id);return id;}
+function startRound(){
+  clearTimers();busy=true;
+  G.st=createRound(cfg.num);
+  G.frozenUntil=new Array(cfg.num).fill(0);
+  render();
+  bigText('せーの！',650);SE.count();
+  later(()=>{bigText('スタート！',600);SE.go();busy=false;scheduleCpus();checkStuck();},700);
+}
+function cardEl(card,count){
+  const d=document.createElement('div');
+  d.className='card c'+card.c;
+  d.innerHTML='<span class="hand">'+HANDS[card.h]+'</span>'+(count>1?'<span class="cnt">'+count+'</span>':'');
+  return d;
+}
+function render(){
+  const st=G.st,top=topCard(st);
+  document.body.classList.toggle('reversed',st.reversed);
+  $('modeBanner').innerHTML=st.reversed
+    ? '<span class="ph">ぎゃくてん中！</span><span class="ph">負ける手を出そう！</span>'
+    : '<span class="ph">勝てる手を</span><span class="ph">出そう！</span>';
+  const fc=$('fieldCard');
+  fc.className='card c'+top.c;
+  fc.innerHTML='<span class="hand">'+HANDS[top.h]+'</span>';
+  fc.classList.remove('pop');void fc.offsetWidth;fc.classList.add('pop');
+  // ストリーク表示
+  const sk=$('streak');sk.innerHTML='';
+  const label=document.createElement('span');
+  label.textContent=st.streak>0?COLOR_NAMES[st.streakColor]+'が':'';
+  sk.appendChild(label);
+  for(let i=0;i<3;i++){
+    const pip=document.createElement('span');pip.className='pip'+(i<st.streak?' fill':'');
+    if(i<st.streak){pip.style.background=COLOR_HEX[st.streakColor];pip.style.color=COLOR_HEX[st.streakColor];}
+    sk.appendChild(pip);
+  }
+  const tail=document.createElement('span');
+  tail.textContent=st.streak===2?'あと1枚でぎゃくてん！':st.streak>0?'そろってる':'';
+  sk.appendChild(tail);
+  // スコア
+  $('scoreBoard').innerHTML=G.names.map((n,i)=>
+    `<span class="scoreChip" style="color:${P_COLORS[i]}">${n} <span class="star">${'★'.repeat(G.wins[i])}${'☆'.repeat(Math.max(0,2-G.wins[i]))}</span></span>`).join('');
+  // ゾーン
+  const others=$('others');others.innerHTML='';
+  const my=$('myZone');my.innerHTML='';
+  for(let p=0;p<cfg.num;p++){
+    const zone=zoneEl(p);
+    if(cfg.mode==='cpu'&&p===0)my.appendChild(zone);
+    else if(cfg.mode==='cpu')others.appendChild(zone);
+    else if(p===cfg.num-1)my.appendChild(zone);
+    else others.appendChild(zone);
+  }
+}
+function zoneEl(p){
+  const st=G.st,top=topCard(st),hand=st.players[p];
+  const zone=document.createElement('div');
+  zone.className='zone'+((cfg.mode==='cpu'&&p===0)||(cfg.mode==='local'&&p===cfg.num-1)?' me':'');
+  zone.id='zone'+p;
+  if(Date.now()<G.frozenUntil[p])zone.classList.add('frozen');
+  const head=document.createElement('div');head.className='zoneHead';
+  head.innerHTML=`<span style="color:${P_COLORS[p]}">${G.names[p]}</span><span class="rest">のこり ${hand.length}枚</span>`;
+  zone.appendChild(head);
+  if(G.cpuFlags[p]){
+    const backs=document.createElement('div');backs.className='cpuBacks';
+    for(let i=0;i<hand.length;i++){const b=document.createElement('div');b.className='back';backs.appendChild(b);}
+    zone.appendChild(backs);
+  }else{
+    const row=document.createElement('div');row.className='handRow';
+    // 同じ色×手はまとめて枚数表示
+    const groups=new Map();
+    hand.forEach((card,idx)=>{
+      const k=card.c*3+card.h;
+      if(!groups.has(k))groups.set(k,{card,idx,count:0});
+      groups.get(k).count++;
+    });
+    groups.forEach(g=>{
+      const el=cardEl(g.card,g.count);
+      el.classList.add(playable(g.card,top,st.reversed)?'playable':'unplayable');
+      el.addEventListener('pointerdown',e=>{e.preventDefault();humanPlay(p,g.card);});
+      row.appendChild(el);
+    });
+    zone.appendChild(row);
+  }
+  return zone;
+}
+function humanPlay(p,card){
+  initAudio();
+  if(busy||!G||G.over||G.st.winner>=0)return;
+  if(Date.now()<G.frozenUntil[p])return;
+  const st=G.st,hand=st.players[p];
+  const idx=hand.findIndex(c=>c.c===card.c&&c.h===card.h);
+  if(idx<0)return;
+  if(!playable(card,topCard(st),st.reversed)){
+    G.frozenUntil[p]=Date.now()+500;SE.ng();
+    const z=$('zone'+p);if(z)z.classList.add('frozen');
+    later(()=>{const z2=$('zone'+p);if(z2)z2.classList.remove('frozen');},520);
+    return;
+  }
+  const res=playCard(st,p,idx);
+  afterPlay(p,res);
+}
+function afterPlay(p,res){
+  if(res==='win'){render();roundEnd(p);return;}
+  if(res==='flip'){SE.flip();bigText('ぎゃくてん！',950);}
+  else if(G.cpuFlags[p])SE.cpu();else SE.play();
+  render();
+  scheduleCpus();
+  checkStuck();
+}
+function scheduleCpus(){
+  if(cfg.mode!=='cpu'||busy||!G||G.over||G.st.winner>=0)return;
+  const [lo,hi]=CPU_DELAY[cfg.lv];
+  for(let p=1;p<cfg.num;p++){
+    later(()=>cpuMove(p),lo+Math.random()*(hi-lo));
+  }
+}
+function cpuMove(p){
+  if(busy||!G||G.over||G.st.winner>=0)return;
+  const st=G.st,top=topCard(st),hand=st.players[p];
+  const options=[];
+  hand.forEach((card,idx)=>{if(playable(card,top,st.reversed))options.push(idx);});
+  if(options.length===0)return;
+  // 同色を少し優先して反転を狙う
+  const same=options.filter(i=>hand[i].c===top.c);
+  const pool=(same.length&&Math.random()<.45)?same:options;
+  const idx=pool[Math.floor(Math.random()*pool.length)];
+  const res=playCard(st,p,idx);
+  afterPlay(p,res);
+}
+function checkStuck(){
+  if(busy||!G||G.over||G.st.winner>=0)return;
+  if(anyPlayable(G.st))return;
+  busy=true;clearTimers();
+  later(()=>{
+    if(!G||G.over)return;
+    flushIfStuck(G.st);
+    render();
+    bigText('せーの！',650);SE.count();
+    later(()=>{bigText('スタート！',550);SE.go();busy=false;scheduleCpus();checkStuck();},700);
+  },650);
+}
+function roundEnd(p){
+  clearTimers();busy=true;
+  G.wins[p]++;
+  const matchWin=G.wins[p]>=2;
+  if(matchWin)G.over=true;
+  stopBgm();
+  const humanWon=cfg.mode==='local'||p===0;
+  if(humanWon){SE.win();confetti();}else SE.lose();
+  $('roundTitle').textContent=matchWin
+    ? (cfg.mode==='cpu'?(p===0?'🏆 優勝！':'CPUの優勝…'):G.names[p]+' の優勝！🏆')
+    : G.names[p]+' の勝ち！';
+  $('roundSub').innerHTML=
+    G.names.map((n,i)=>`<span class="ph" style="color:${P_COLORS[i]}">${n} ${'★'.repeat(G.wins[i])}</span>`).join('　')+
+    (matchWin?'<br><span class="ph">3本勝負、</span><span class="ph">決着！</span>':'<br><span class="ph">先に2勝した人の</span><span class="ph">優勝だよ</span>');
+  $('nextBtn').textContent=matchWin?'もう一度あそぶ':'つぎの勝負へ';
+  later(()=>show('roundScr'),900);
+}
+$('nextBtn').addEventListener('click',()=>{
+  initAudio();SE.tap();show('gameScr');
+  if(G.over){G.wins=new Array(cfg.num).fill(0);G.over=false;startBgm();}
+  else startBgm();
+  startRound();
+});
+$('toMenuBtn').addEventListener('click',()=>{stopBgm();clearTimers();G=null;document.body.classList.remove('reversed');show('menuScr');});
+$('quitBtn').addEventListener('click',()=>{stopBgm();clearTimers();G=null;document.body.classList.remove('reversed');show('menuScr');});
+
+/* ===== メニュー操作 ===== */
+function bindRow(id,key,parse){
+  $(id).addEventListener('click',e=>{
+    const b=e.target.closest('.selBtn');if(!b)return;
+    initAudio();SE.tap();
+    $(id).querySelectorAll('.selBtn').forEach(x=>x.classList.toggle('on',x===b));
+    cfg[key]=parse?parse(b.dataset.v):b.dataset.v;
+    $('cpuSec').style.display=cfg.mode==='cpu'?'':'none';
+  });
+}
+bindRow('modeRow','mode');bindRow('numRow','num',Number);bindRow('lvRow','lv',Number);
+$('startBtn').addEventListener('click',()=>{initAudio();SE.go();startMatch();});
+
+/* ===== スタート画面 ===== */
+$('startScr').addEventListener('click',e=>{
+  if(e.target.closest('footer'))return;
+  initAudio();SE.tap();show('menuScr');
+});
+$('copyCodeBtn').addEventListener('click',async e=>{
+  e.stopPropagation();
+  try{await navigator.clipboard.writeText('QAKRNR');e.target.textContent='コピー済み';}
+  catch(_){e.target.textContent='QAKRNR';}
+});
+/* 遊んだ人数カウンタ */
+(() => {
+  const SB_URL='https://dyclzavipuynrpaqaxje.supabase.co';
+  const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5Y2x6YXZpcHV5bnJwYXFheGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2NzIsImV4cCI6MjExMTk2NTY3Mn0.GwrsPCGrNlZVSmiT2WVqwu2qpRjnQ5J7ogKU0xf4stQ';
+  fetch(SB_URL+'/rest/v1/rpc/app_hit',{method:'POST',
+    headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({p_app:'janken-speed'})})
+  .then(r=>r.json())
+  .then(n=>{if(typeof n==='number')$('playCount').textContent='遊んだ人数 '+n;})
+  .catch(()=>{});
+})();
+</script>
+</body>
+</html>
