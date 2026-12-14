@@ -277,12 +277,12 @@ body.cpuMode #myZone{order:3;width:100%}
   </div>
   <button id="startBtn">スタート！</button>
   <div class="rules">
-    <span class="ph">場には山が<b>3つ</b>。</span><span class="ph">カードを選ぶと、</span><span class="ph">出せる山へ自動で出るよ。</span><span class="ph">そろう山があれば</span><span class="ph">そこに出るよ。</span><br>
+    <span class="ph">場には山が<b>3つ</b>。</span><span class="ph">カードをタップすると</span><span class="ph">出せる山へ自動で出るよ。</span><span class="ph">スワイプすれば</span><span class="ph">狙った山へ置けるよ。</span><br>
     <span class="ph">背景が<b>暖色</b>のときは</span><span class="ph">山のカードに<b>勝てる手</b>が</span><span class="ph">何色でもOK。</span><br>
     <span class="ph"><b>あいこ</b>は</span><span class="ph">同じ色のときだけ</span><span class="ph">出せるよ。</span><br>
     <span class="ph"><b>3つの山</b>の一番上が</span><span class="ph">全部同じ色か</span><span class="ph">全部同じ手になると</span><span class="ph"><b>ぎゃくてん！</b></span><span class="ph">背景が<b>寒色</b>になって</span><span class="ph">BGMも転調、</span><span class="ph">今度は負ける手が</span><span class="ph">何色でもOKに。</span><span class="ph">また全部同じ色か</span><span class="ph">同じ手にそろうと</span><span class="ph">元に戻るよ。</span><br>
     <span class="ph">だれも出せなくなったら</span><span class="ph">場を流して</span><span class="ph">「せーの」で再開。</span><br>
-    <span class="ph">出せないカードを押すと</span><span class="ph">0.5秒フリーズ！</span><br>
+    <span class="ph">出せないカードを押したり</span><span class="ph">出せない山へ置くと</span><span class="ph">0.5秒フリーズ！</span><br>
     <span class="ph">手札を先に</span><span class="ph">出し切った人の勝ち。</span><span class="ph">3本勝負だよ。</span><br>
     <span class="ph"><b>ターン制</b>は</span><span class="ph">順番に1枚ずつ。</span><span class="ph">手札のすぐ上に</span><span class="ph">出番のタイミングが</span><span class="ph"><b>5・4・3・2・1・0</b>と出るよ。</span><span class="ph">5・4は半透明の予告、</span><span class="ph">3・2・1・0が</span><span class="ph">出せる<b>4秒</b>だよ。</span><span class="ph">0の間も</span><span class="ph">まだ出せるよ。</span><span class="ph">自分の番が来たら</span><span class="ph">自分の枠が光って</span><span class="ph">手札が浮き上がるから、</span><span class="ph">カードをドラッグして</span><span class="ph">出したい山へ運ぼう。</span><span class="ph">間に合わなければ</span><span class="ph">カードがカチーンと凍って</span><span class="ph">手札に戻り、</span><span class="ph">山札から1枚引くよ。</span>
     <br><span class="ph"><b>オンライン対戦</b>は</span><span class="ph">ターン制だけ。</span><span class="ph">2〜4人で、</span><span class="ph">部屋コードか</span><span class="ph">招待リンクで集まってね。</span>
@@ -1127,8 +1127,7 @@ function zoneEl(p){
       const el=cardEl(g.card,g.count);
       if(p===myIdx)el.addEventListener('pointerdown',e=>{
         e.preventDefault();initAudio();
-        if(cfg.style==='turn')startDrag(p,g.card,el,e);
-        else humanPlay(p,g.card,el);
+        startDrag(p,g.card,el,e);   // 早出しもスワイプ可（動かさず離せばタップ自動配置）
       });
       row.appendChild(el);
     });
@@ -1136,24 +1135,46 @@ function zoneEl(p){
   }
   return zone;
 }
-function humanPlay(p,card,el){
+/* 早出しの0.5秒フリーズ（出せないカード／出せない山へ置いたとき） */
+function freezePlayer(p){
+  G.frozenUntil[p]=Date.now()+500;SE.ng();shakeScreen(false);G.streak=0;
+  const z=$('zone'+p);if(z)z.classList.add('frozen');
+  later(()=>{const z2=$('zone'+p);if(z2)z2.classList.remove('frozen');},520);
+}
+/* 早出しタップ: 出せる山へ自動配置（そろう山優先） */
+function humanPlay(p,card,el,fromRect){
   initAudio();
   if(busy||!G||G.over||G.st.winner>=0)return;
   if(Date.now()<G.frozenUntil[p])return;
   const st=G.st,hand=st.players[p];
   const idx=hand.findIndex(c=>c.c===card.c&&c.h===card.h);
   if(idx<0)return;
-  if(playablePiles(st,card).length===0){
-    G.frozenUntil[p]=Date.now()+500;SE.ng();shakeScreen(false);G.streak=0;
-    const z=$('zone'+p);if(z)z.classList.add('frozen');
-    later(()=>{const z2=$('zone'+p);if(z2)z2.classList.remove('frozen');},520);
+  if(playablePiles(st,card).length===0){freezePlayer(p);return;}
+  const now=Date.now();
+  G.streak=(now-G.lastHumanPlay<1400)?Math.min(G.streak+1,9):0;
+  G.lastHumanPlay=now;
+  const from=fromRect||sourceRect(p,el);
+  const res=playCard(st,p,idx);
+  afterPlay(p,res,card,from);
+}
+/* 早出しスワイプ: 離した山へ置く。出せない山なら戻って0.5秒フリーズ */
+function humanPlayToPile(p,card,from,pileIdx){
+  initAudio();
+  if(busy||!G||G.over||G.st.winner>=0)return;
+  if(Date.now()<G.frozenUntil[p])return;
+  const st=G.st,hand=st.players[p];
+  const idx=hand.findIndex(c=>c.c===card.c&&c.h===card.h);
+  if(idx<0)return;
+  const res=playCardToPile(st,p,idx,pileIdx);
+  if(res==='ng'){
+    freezePlayer(p);
+    const w=document.querySelector('.pile[data-pile="'+pileIdx+'"]');
+    if(w){w.classList.add('dropTarget');setTimeout(()=>w.classList.remove('dropTarget'),220);}
     return;
   }
   const now=Date.now();
   G.streak=(now-G.lastHumanPlay<1400)?Math.min(G.streak+1,9):0;
   G.lastHumanPlay=now;
-  const from=sourceRect(p,el);
-  const res=playCard(st,p,idx);
   afterPlay(p,res,card,from);
 }
 /* ===== ターン制 ===== */
@@ -1296,7 +1317,9 @@ function cpuTurnMove(p){
 let drag=null;
 function startDrag(p,card,el,e){
   if(busy||!G||G.over||!G.st||G.st.winner>=0||drag)return;
-  if(G.turn!==p||G.cpuFlags[p])return;
+  if(G.cpuFlags[p])return;
+  if(cfg.style==='turn'){if(G.turn!==p)return;}
+  else if(Date.now()<G.frozenUntil[p])return;   // 早出しフリーズ中はつかめない
   if(cfg.mode==='online'&&(!ON.state||ON.state.phase!=='play'||Date.now()<ON.state.turnStartAt-150))return;
   const r=el.getBoundingClientRect();
   const clone=cardEl(card,1);
@@ -1306,11 +1329,14 @@ function startDrag(p,card,el,e){
   clone.style.left=e.clientX+'px';clone.style.top=e.clientY+'px';
   document.body.appendChild(clone);
   el.classList.add('dragSrc');
-  drag={p,card,el,clone,pointerId:e.pointerId};
+  // 早出しは少し動いたらスワイプ、動かさず離したらタップ。ターン制は最初からドラッグ扱い
+  drag={p,card,el,clone,pointerId:e.pointerId,style:cfg.style,
+        startX:e.clientX,startY:e.clientY,moved:cfg.style==='turn'};
   try{el.setPointerCapture(e.pointerId);}catch(_){}
-  el.addEventListener('pointermove',dragMove);
-  el.addEventListener('pointerup',dragEnd);
-  el.addEventListener('pointercancel',dragEnd);
+  // 早出し中はCPUの手で手札DOMが作り直されるため、windowで追う（画面ロック維持）
+  window.addEventListener('pointermove',dragMove,{passive:false});
+  window.addEventListener('pointerup',dragEnd);
+  window.addEventListener('pointercancel',dragEnd);
 }
 function pileAt(x,y){
   let hit=-1;
@@ -1323,16 +1349,26 @@ function pileAt(x,y){
 function dragMove(e){
   if(!drag||e.pointerId!==drag.pointerId)return;
   e.preventDefault();
+  if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>10)drag.moved=true;
   drag.clone.style.left=e.clientX+'px';drag.clone.style.top=e.clientY+'px';
-  const hit=pileAt(e.clientX,e.clientY);
+  const hit=drag.moved?pileAt(e.clientX,e.clientY):-1;
   document.querySelectorAll('.pile').forEach(w=>w.classList.toggle('dropTarget',Number(w.dataset.pile)===hit));
 }
 function dragEnd(e){
   if(!drag||e.pointerId!==drag.pointerId)return;
-  const {p,card,el,clone}=drag;
+  const {p,card,el,clone,style,moved}=drag;
   const from=clone.getBoundingClientRect();
   const hit=pileAt(e.clientX,e.clientY);
   cleanupDrag();
+  if(e.type==='pointercancel')return;
+  if(style!=='turn'){
+    // 早出し: 動かさず離した→タップ自動配置。スワイプして山で離した→その山へ。
+    // 山の外で離した→手札に戻るだけ（フリーズなし）
+    if(!moved){humanPlay(p,card,el,from);return;}
+    if(hit<0)return;
+    humanPlayToPile(p,card,from,hit);
+    return;
+  }
   if(busy||!G||G.over||G.turn!==p)return;
   if(hit<0)return;   // 山の外で離した→手札に戻るだけ（時間は進む）
   if(cfg.mode==='online'){onlinePlay(card,hit,from);return;}
@@ -1354,9 +1390,9 @@ function dragEnd(e){
 }
 function cleanupDrag(){
   if(!drag)return;
-  drag.el.removeEventListener('pointermove',dragMove);
-  drag.el.removeEventListener('pointerup',dragEnd);
-  drag.el.removeEventListener('pointercancel',dragEnd);
+  window.removeEventListener('pointermove',dragMove);
+  window.removeEventListener('pointerup',dragEnd);
+  window.removeEventListener('pointercancel',dragEnd);
   drag.el.classList.remove('dragSrc');
   drag.clone.remove();
   document.querySelectorAll('.pile').forEach(w=>w.classList.remove('dropTarget'));
