@@ -731,7 +731,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 let cfg={mode:'cpu',num:2,lv:1,style:'speed'};
 const SB_URL='https://dyclzavipuynrpaqaxje.supabase.co';
-const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5Y2x6YXZpcHV5bnJwYXFheGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2NzIsImV4cCI6MjExMTk2NTY3Mn0.GwrsPCGrNlZVSmiT2WVqwu2qpRjnQ5J7ogKU0xf4stQ';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5Y2x6YXZpcHV5bnJwYXFheGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk2NzIsImV4cCI6MjExMTk2NTY3Mn0.GwrsPCGrNlZVSmiT2WVqwu2qpRjnQ5J7ogKU0xf4stQ';
 const ON={code:null,token:null,myId:null,state:null,pollId:null,heartbeatId:null,clockId:null,lastVersion:0,lastEventSeq:0,busy:false,timers:[],roundShownFor:-1};
 let myIdx=0;            // 自分の席（CPU対戦は0、オンラインは部屋での順番）
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
